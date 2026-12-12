@@ -407,3 +407,59 @@ html[dir=rtl] .live-actions{align-items:flex-start}
 
 /* hidden parts of the live demo must stay hidden even when a display rule applies */
 #live [hidden]{display:none!important}
+
+/* ===== motion layer v2: hero scan field, entrance, tilt, scroll reveals ===== */
+.scroll-progress{position:fixed;top:0;inset-inline-start:0;height:3px;width:100%;transform-origin:left;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,var(--teal-bright),var(--blue));z-index:60}
+html[dir=rtl] .scroll-progress{transform-origin:right}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(transparent,var(--paper));z-index:-1;pointer-events:none}
+
+/* entrance */
+.js-motion .hero-copy h1{animation:rise-clip .9s cubic-bezier(.2,.8,.2,1) both}
+.js-motion .hero-copy .lede{animation:rise .8s .25s cubic-bezier(.2,.8,.2,1) both}
+.js-motion .hero-copy .hero-cta{animation:rise .8s .4s cubic-bezier(.2,.8,.2,1) both}
+.js-motion .hero-copy .hero-proof{animation:rise .8s .55s cubic-bezier(.2,.8,.2,1) both}
+.js-motion .casefile{animation:float-in 1s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes rise-clip{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(24px)}to{opacity:1;clip-path:inset(0 0 -10% 0);transform:none}}
+@keyframes float-in{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+
+/* case file: tilt + scanning beam */
+.hero-grid{perspective:1400px}
+.casefile{transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .25s;will-change:transform}
+.casefile.tilting{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.casefile::before{content:"";position:absolute;inset-inline:0;top:0;height:70px;border-radius:16px 16px 0 0;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(25,211,174,0),rgba(25,211,174,.14) 70%,rgba(25,211,174,.55) 100%);box-shadow:0 1px 0 var(--teal-bright)}
+.casefile.scanning::before{animation:beam 1.8s ease-in-out infinite}
+@keyframes beam{0%{transform:translateY(-70px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(calc(var(--cfh,480px) - 0px));opacity:0}}
+.casefile{overflow:hidden}
+
+/* buttons: light sweep */
+.btn-solid,.btn-teal{position:relative;overflow:hidden}
+.btn-solid::after,.btn-teal::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .55s ease}
+.btn-solid:hover::after,.btn-teal:hover::after{left:130%}
+.btn-lg{transition:transform .15s,background .15s,color .15s,border-color .15s}
+.btn-lg:hover{transform:translateY(-2px)}
+
+/* scroll reveal */
+.js-motion .rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js-motion .rv.in{opacity:1;transform:none}
+
+/* hover depth on content blocks */
+.bench-card,.funnel,.paper,.code,.table-scroll{transition:transform .3s,box-shadow .3s}
+.bench-card:hover,.funnel:hover,.code:hover{transform:translateY(-4px);box-shadow:0 24px 40px -28px rgba(7,17,31,.45)}
+.paper:hover{transform:translateY(-6px) rotate(-.6deg)}
+.rules div{transition:background .25s}
+.rules div:hover{background:rgba(255,255,255,.025)}
+.label-row .tag{transition:transform .2s}
+.label-row:hover .tag{transform:scale(1.08)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-canvas{display:none}
+  .js-motion .rv{opacity:1;transform:none}
+  .casefile.tilting{transform:none}
+}
+.hero-canvas{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%)}
+html[dir=rtl] .hero-canvas{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%);mask-image:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%)}
+@media (max-width:980px){.hero-canvas{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 55%,#000 75%);mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 55%,#000 75%)}}

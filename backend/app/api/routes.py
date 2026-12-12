@@ -60,7 +60,7 @@ async def health():
     return {
         "status": "ok",
         "service": "PENTRIX AI",
-        "version": "2.4.0",
+        "version": "2.5.0",
         "message": "AI-powered vulnerability detection — ready",
     }
 
