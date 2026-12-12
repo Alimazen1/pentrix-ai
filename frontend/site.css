@@ -274,3 +274,69 @@ html[dir="rtl"] .doc .note{border-radius:10px 0 0 10px}
 .lost h1{max-width:none}
 .lost p{margin:1rem auto 2rem;color:var(--muted);max-width:44ch}
 .lost .hero-cta{justify-content:center}
+
+/* ===== interactive layer ===== */
+/* case file tabs */
+.cf-tabs{display:flex;align-items:center;gap:.25rem;margin:-.3rem 0 1rem;padding-bottom:.8rem;border-bottom:1px solid var(--ink-line)}
+.cf-tabs [role=tab]{background:transparent;border:0;color:var(--muted-ink);font:500 .82rem var(--mono);padding:.4rem .7rem;border-radius:7px;cursor:pointer;transition:color .15s,background .15s}
+.cf-tabs [role=tab]:hover{color:#fff}
+.cf-tabs [role=tab][aria-selected=true]{background:var(--ink-3);color:#fff}
+.cf-replay{margin-inline-start:auto;display:inline-flex;align-items:center;gap:.35rem;background:transparent;border:1px solid var(--ink-line);color:var(--muted-ink);font:500 .8rem var(--sans);padding:.35rem .65rem;border-radius:7px;cursor:pointer}
+.cf-replay:hover{color:#fff;border-color:var(--muted-ink)}
+.cf-replay svg{transition:transform .5s}
+.cf-replay:active svg{transform:rotate(-360deg)}
+.sev-high{background:rgba(255,159,115,.14);color:#FF9F73;box-shadow:0 0 0 1px rgba(255,159,115,.35) inset}
+.casefile .cf-title,.casefile .cf-meta dd{transition:opacity .2s}
+.casefile.swap .cf-title,.casefile.swap .cf-meta dd{opacity:.2}
+.cf-type.typing::after{content:"▍";color:var(--teal-bright);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.casefile.play .cf-step.on .cf-t{color:var(--teal-bright)}
+.stamp.on{animation:stampin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stampin{0%{transform:scale(1.35) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* pipeline run */
+.track{position:relative}
+.track::before{content:"";position:absolute;top:-2px;inset-inline-start:0;height:2px;width:var(--p,0%);background:var(--teal-bright);transition:width .45s linear}
+.track li{transition:color .3s}
+.track li span{transition:background .3s,color .3s,box-shadow .3s,transform .3s}
+.track.run li:not(.lit){color:#5D7189}
+.track.run li:not(.lit) small{color:#4E6178}
+.track li.lit span{background:#fff;color:var(--ink);box-shadow:none}
+.track li.gate.lit span{background:var(--teal-bright);transform:scale(1.18);box-shadow:0 0 0 6px rgba(25,211,174,.18)}
+.track li.cur span{box-shadow:0 0 0 6px rgba(255,255,255,.14)}
+@media (max-width:980px){.track::before{display:none}}
+
+/* funnel */
+.fb-bar{transform-origin:left center}
+html[dir=rtl] .fb-bar{transform-origin:right center}
+.funnel.pre .fb-bar{transform:scaleX(0)}
+.funnel .fb-bar{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.funnel .fb:nth-child(2) .fb-bar{transition-delay:.2s}
+.funnel .fb:nth-child(3) .fb-bar{transition-delay:.4s}
+.fb{cursor:default}
+.fb:hover .fb-l{color:var(--text)}
+
+/* modes highlight */
+.mode-pick{display:inline-flex;gap:.25rem;padding:.25rem;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-bottom:1rem}
+.mode-pick button{background:transparent;border:0;font:600 .9rem var(--sans);color:var(--muted);padding:.5rem .95rem;border-radius:7px;cursor:pointer;transition:background .2s,color .2s}
+.mode-pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+.mode-pick button[data-col="3"][aria-pressed=true]{background:var(--red)}
+.modes td,.modes thead th{transition:background .25s,color .25s}
+.modes[data-hl="1"] td:nth-child(2),.modes[data-hl="2"] td:nth-child(3),.modes[data-hl="3"] td:nth-child(4),
+.modes[data-hl="1"] thead th:nth-child(2),.modes[data-hl="2"] thead th:nth-child(3),.modes[data-hl="3"] thead th:nth-child(4){background:rgba(11,143,120,.07)}
+.modes[data-hl="3"] td:nth-child(4),.modes[data-hl="3"] thead th:nth-child(4){background:rgba(201,54,59,.06)}
+.modes tbody tr:hover th,.modes tbody tr:hover td{background-color:rgba(7,17,31,.025)}
+
+/* AI rows & rules: gentle lift on hover */
+.ai-row h3,.rules dt{transition:color .2s}
+.ai-row:hover h3{color:var(--teal)}
+.rules div:hover dt{color:var(--teal-bright)}
+
+/* code typing caret */
+.code pre code .caret{display:inline-block;width:.55em;background:var(--teal-bright);animation:blink .9s steps(1) infinite}
+
+@media (prefers-reduced-motion:reduce){
+  .funnel.pre .fb-bar{transform:none}
+  .track::before{width:100%!important}
+}
+@media (min-width:981px){.casefile{min-height:35rem;display:flex;flex-direction:column}.cf-foot{margin-top:auto}}

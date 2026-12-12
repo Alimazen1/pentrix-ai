@@ -63,6 +63,7 @@
     if (name === "audits") refreshAudits();
     if (name === "dashboard") refreshDashboard();
     if (name === "coverage") renderCoverage(state.coverage);
+    if (name === "findings" || name === "coverage" || name === "memory") ensureScanForResults();
     closeNavDrawer();
   }
   function parseHash() {
@@ -204,16 +205,23 @@
     const cls = {running:"run",queued:"run",completed:"ok",stopped:"warn",failed:"bad",interrupted:"warn"}[st] || "warn";
     return `<span class="st-badge st-${cls}">${esc(t(st || "—"))}</span>`;
   }
+  function riskTag(s) {
+    const lvl = String(s.risk_level_en || s.risk_level || "").toLowerCase();
+    if (!lvl || s.status !== "completed") return `<span class="risk-tag risk-none">—</span>`;
+    return `<span class="risk-tag risk-${esc(lvl)}">${esc(t(lvl.charAt(0).toUpperCase() + lvl.slice(1)))}</span>`;
+  }
   function auditRow(s) {
+    const mode = s.mode ? `<span class="mode-tag mode-${esc(s.mode)}">${esc(t(MODE_LABEL[s.mode] || s.mode))}${s.autonomous ? " · AI" : ""}</span>` : "";
     return `<button type="button" class="audit-row" data-open-scan="${esc(s.id)}">
-      <span class="ar-target" dir="ltr" data-no-i18n>${esc(s.target_url)}</span>
+      <span class="ar-target"><span dir="ltr" data-no-i18n>${esc(s.target_url)}</span>${mode}</span>
       <span class="ar-status">${statusBadge(s.status)}</span>
+      <span class="ar-risk">${riskTag(s)}</span>
       <span class="ar-find"><b>${esc(s.findings == null ? "—" : s.findings)}</b><em class="ar-lbl"> ${esc(t("Findings"))}</em></span>
       <span class="ar-when" title="${esc(s.created_at)}">${esc(relTime(s.created_at))}</span>
     </button>`;
   }
   function auditHead() {
-    return `<div class="audit-head"><span>${esc(t("Target"))}</span><span>${esc(t("Status"))}</span><span>${esc(t("Findings"))}</span><span>${esc(t("Started"))}</span></div>`;
+    return `<div class="audit-head"><span>${esc(t("Target"))}</span><span>${esc(t("Status"))}</span><span>${esc(t("Risk"))}</span><span>${esc(t("Findings"))}</span><span>${esc(t("Started"))}</span></div>`;
   }
   function renderOverview(o) {
     if (!o || !$("mcActive")) return;
@@ -243,7 +251,8 @@
   async function refreshAudits() {
     try {
       const scans = await api("/api/scans");
-      state.auditsData = scans.map(s => ({id:s.id, target_url:s.target_url, status:s.status, created_at:s.created_at, findings:(s.summary||{}).findings_count}));
+      state.auditsData = scans.map(s => { const m = s.summary || {}; return {id:s.id, target_url:s.target_url, status:s.status, created_at:s.created_at,
+        findings:m.findings_count, mode:m.mode, autonomous:!!m.autonomous, risk_level:m.risk_level, risk_level_en:m.risk_level_en}; });
       renderAudits();
     } catch (e) { console.warn(e); }
   }
@@ -251,6 +260,39 @@
     const a = state.auditsData; if (!a || !$("auditsAll")) return;
     $("auditsAll").innerHTML = a.length ? auditHead() + a.map(auditRow).join("")
       : `<div class="empty mc-empty"><b>${esc(t("No audits yet"))}</b><span>${esc(t("Run your first scan and live numbers will appear here."))}</span><a class="btn btn-primary btn-sm" href="#/scan">${esc(t("New Scan"))}</a></div>`;
+  }
+
+  /* ------------------------------- results scope: which scan the Findings / Coverage views show */
+  async function ensureScanForResults() {
+    if (state.scanId || state.viewScanId) { renderScopeBars(); return; }
+    try {
+      const scans = await api("/api/scans");
+      state.scopeList = scans.filter(s => s.status === "completed").slice(0, 20);
+      if (state.scopeList.length) await loadScanQuiet(state.scopeList[0].id);
+      else renderScopeBars();
+    } catch (e) { console.warn(e); }
+  }
+  async function loadScanQuiet(id) {
+    const data = await api("/api/scan/" + encodeURIComponent(id));
+    state.viewScanId = id;
+    state.scan = data; state.findings = data.findings || []; state.memory = data.memory; state.coverage = data.coverage;
+    renderFindingsTable(); renderCoverage(data.coverage); renderMemory(data.memory);
+    renderScopeBars();
+  }
+  function renderScopeBars() {
+    const d = state.scan;
+    const list = state.scopeList || [];
+    document.querySelectorAll("[data-scope-bar]").forEach((bar) => {
+      if (!d) { bar.innerHTML = `<span class="muted">${esc(t("No completed scans yet."))}</span> <a href="#/scan">${esc(t("Start a scan"))}</a>`; return; }
+      const opts = list.length > 1 ? `<select class="scope-select" aria-label="${esc(t("Choose a scan"))}">${list.map(s =>
+        `<option value="${esc(s.id)}"${s.id === d.id ? " selected" : ""}>${esc(s.target_url)} · ${esc(relTime(s.created_at))}</option>`).join("")}</select>` : "";
+      bar.innerHTML = `<span class="scope-label">${esc(t("Showing results of"))}</span>
+        <span class="scope-target" dir="ltr" data-no-i18n>${esc(d.target_url)}</span>
+        <span class="muted small">${esc(relTime(d.created_at))}</span>${opts}
+        <button type="button" class="btn btn-ghost btn-sm" data-open-scan="${esc(d.id)}">${esc(t("Open session"))}</button>`;
+      const sel = bar.querySelector(".scope-select");
+      if (sel) sel.onchange = () => { state.scanId = null; loadScanQuiet(sel.value).catch(e => toast(e.message)); };
+    });
   }
 
   async function openPastScan(id) {
@@ -478,6 +520,7 @@
       renderMemory(data.memory);
       renderFindingsTable();
       renderCoverage(data.coverage);
+      renderScopeBars();
       const terminal = ["completed","failed","stopped","error"].includes(data.status);
       $("liveDot").classList.toggle("on", !terminal);
       $("stopBtn").hidden = terminal;
@@ -996,6 +1039,14 @@
     try { state.meta = await api("/api/meta"); } catch (e) { state.meta = null; }
     updateModeGate();
     refreshDemoLab();
+    const ai = (state.meta && state.meta.ai) || {};
+    if ($("aiStatusPill")) {
+      $("aiStatusPill").textContent = t(ai.configured ? "AI on" : "Offline mode");
+      $("aiStatusPill").classList.toggle("pill-on", !!ai.configured);
+      $("aiStatusText").textContent = t(ai.configured
+        ? "An AI provider key is configured on this server. Turn on the Autonomous AI agent in New Scan to let it plan the scan."
+        : "No AI key is configured on this server, so scans use the rule-based engine and template summaries. Everything still works offline.");
+    }
   }
   /* ------------------------------- hackathon: seeded demo-lab preset (owner mode required) */
   async function refreshDemoLab() {
@@ -1128,7 +1179,7 @@
   function resetSession() {
     if (state.polls) clearInterval(state.polls);
     if (state.clock) clearInterval(state.clock);
-    Object.assign(state, {scanId:null, scan:null, findings:[], polls:null, clock:null, startedAt:null, endedAt:null, authSent:null, modeSent:null});
+    Object.assign(state, {scanId:null, viewScanId:null, scan:null, findings:[], polls:null, clock:null, startedAt:null, endedAt:null, authSent:null, modeSent:null});
     $("progressWrap").hidden = true; $("progressBar").style.width = "0%";
     $("logBox").innerHTML = ""; $("scanIdPill").textContent = "—";
     $("sessionMeta").textContent = t("No active session"); $("sessionStatus").textContent = t("idle");
@@ -1213,6 +1264,7 @@
   setPresenter(document.documentElement.classList.contains("presenting"), false);
   $("presentBtn").onclick = () => setPresenter(!document.documentElement.classList.contains("presenting"), true);
   $("presentExit").onclick = () => setPresenter(false, true);
+  if ($("presenterSetBtn")) $("presenterSetBtn").onclick = () => setPresenter(true, true);
   document.addEventListener("keydown", (e) => {
     if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.metaKey && !e.altKey && e.target && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) {
       setPresenter(!document.documentElement.classList.contains("presenting"), true);
