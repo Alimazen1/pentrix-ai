@@ -170,7 +170,7 @@
     "CORS misconfiguration": "خطأ في إعداد CORS",
     "Use parameterized queries and never show database errors to users.": "استخدم الاستعلامات المُعاملة ولا تعرض أخطاء قاعدة البيانات للمستخدمين أبداً.",
     "Allow only explicitly trusted origins and never combine a reflected origin with credentials.": "اسمح فقط بالمصادر الموثوقة صراحةً، ولا تجمع أبداً بين عكس المصدر وبيانات الاعتماد.",
-    "Watch a live scan": "شاهد فحصاً حياً", "Watch a real scan": "شاهد فحصاً حقيقياً",
+    "Watch a live scan": "شاهد عملية فحص حية", "Watch a real scan": "شاهد عملية فحص حقيقية",
     "Press the button and PENTRIX scans our demo shop right now, from this server. Nothing on this panel is recorded or simulated.":
       "اضغط الزر وسيفحص PENTRIX متجرنا التجريبي الآن، من هذا الخادم. لا شيء في هذه اللوحة مسجّل مسبقاً أو محاكى.",
     "Run a live scan": "شغّل فحصاً حياً", "Run it again": "شغّله مرة أخرى", "Open the full-screen view": "افتح العرض بملء الشاشة",
