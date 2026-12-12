@@ -16,9 +16,9 @@
       if(on)document.documentElement.classList.add("presenting");}catch(e){}})();
   </script>
   <link rel="stylesheet" href="/static/styles.css?v=2.3.1" />
-  <script src="/static/i18n-dyn.js?v=2.3.0"></script>
-  <script src="/static/i18n-site.js?v=2.3.0"></script>
-  <script src="/static/i18n.js?v=2.3.0"></script>
+  <script src="/static/i18n-dyn.js?v=2.4.0"></script>
+  <script src="/static/i18n-site.js?v=2.4.0"></script>
+  <script src="/static/i18n.js?v=2.4.0"></script>
 </head>
 <body class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Sidebar">
@@ -54,6 +54,7 @@
         <input id="globalSearch" type="search" placeholder="Search findings…" />
         <button class="btn btn-primary btn-sm" id="topNewScanBtn" type="button">New scan</button>
         <button class="btn btn-ghost btn-sm" id="stopBtn" type="button" hidden>Stop scan</button>
+        <a class="btn btn-ghost btn-sm" href="/stage" target="_blank" rel="noopener" title="Full-screen live demo">Live stage</a>
         <button class="btn btn-ghost btn-sm present-btn" id="presentBtn" type="button" aria-pressed="false" title="Presenter mode (P)">Presenter mode</button>
         <button class="btn btn-ghost btn-sm lang-btn" type="button" data-lang-toggle>العربية</button>
         <span class="pill" id="healthPill">…</span>
@@ -473,6 +474,6 @@
   <div class="toast" id="toast"></div>
   <div class="skel" id="skel" hidden></div>
   <button class="btn btn-primary btn-sm present-exit" id="presentExit" type="button">Exit presenter mode</button>
-  <script src="/static/app.js?v=2.3.0"></script>
+  <script src="/static/app.js?v=2.4.0"></script>
 </body>
 </html>

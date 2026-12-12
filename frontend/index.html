@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/static/site.css?v=2.3.0" />
-  <script src="/static/i18n-dyn.js?v=2.3.0"></script>
-  <script src="/static/i18n-site.js?v=2.3.0"></script>
-  <script src="/static/i18n.js?v=2.3.0"></script>
+  <link rel="stylesheet" href="/static/site.css?v=2.4.0" />
+  <script src="/static/i18n-dyn.js?v=2.4.0"></script>
+  <script src="/static/i18n-site.js?v=2.4.0"></script>
+  <script src="/static/i18n.js?v=2.4.0"></script>
 </head>
 <body class="site">
   <a class="skip" href="#main">Skip to content</a>
@@ -50,7 +50,7 @@
           <p class="lede">PENTRIX AI scans web applications you are authorized to test, then replays each finding against the live target. You get what is confirmed, what is not, the evidence, and how to fix it — in Arabic and English.</p>
           <div class="hero-cta">
             <a class="btn btn-solid btn-lg" href="/app">Open the console</a>
-            <a class="btn btn-line btn-lg" href="#benchmark">See the benchmark</a>
+            <a class="btn btn-line btn-lg" href="#live" id="heroLive">Watch a live scan</a>
           </div>
           <p class="hero-proof" data-i18n-html="s_hero_proof">In our seeded benchmark lab, a 14-second Light scan found <strong>16 of 16</strong> planted weaknesses and reported <strong>0 false positives</strong> on the hardened twin.</p>
         </div>
@@ -96,6 +96,61 @@
           </div>
           <figcaption>Example case file from the benchmark lab. Secrets are masked in every report.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- LIVE DEMO -->
+    <section class="band live" id="live" hidden>
+      <div class="wrap">
+        <div class="live-top">
+          <div class="sec-head">
+            <h2>Watch a real scan</h2>
+            <p>Press the button and PENTRIX scans our demo shop right now, from this server. Nothing on this panel is recorded or simulated.</p>
+          </div>
+          <div class="live-actions">
+            <button class="btn btn-solid btn-lg" id="liveStart" type="button">Run a live scan</button>
+            <a class="text-link" href="/stage" id="liveStageLink">Open the full-screen view</a>
+          </div>
+        </div>
+        <div class="live-board" id="liveBoard" data-state="idle">
+          <div class="live-bar">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="live-target" dir="auto" id="liveTarget">northwind demo shop</span>
+            <span class="live-msg" id="liveMsg" aria-live="polite">Ready</span>
+            <span class="live-clock" dir="ltr" id="liveClock">00.0 s</span>
+          </div>
+          <div class="live-grid">
+            <ol class="live-stages" id="liveStages">
+              <li data-k="target">Target</li><li data-k="audit">Audit</li><li data-k="scan">Scan</li>
+              <li data-k="analysis">Analysis</li><li data-k="finding">Finding</li><li data-k="evidence">Evidence</li>
+              <li data-k="verification" class="gate">Verification</li><li data-k="memory">Memory</li><li data-k="report">Report</li>
+            </ol>
+            <div class="live-feed-wrap">
+              <div class="live-counts">
+                <div><b id="liveFound">0</b><span>Findings</span></div>
+                <div><b id="liveConfirmed">0</b><span>Confirmed by live replay</span></div>
+                <div><b id="liveCrit">0</b><span>Critical and high</span></div>
+              </div>
+              <ul class="live-feed" id="liveFeed" aria-live="polite"><li class="live-empty">Findings will appear here as PENTRIX records them.</li></ul>
+            </div>
+          </div>
+          <div class="live-act2" id="liveAct2" hidden>
+            <div class="act2-copy">
+              <h3>Now scan the same shop after every fix</h3>
+              <p>The hardened twin has the same pages with each weakness fixed. PENTRIX compares the two scans.</p>
+            </div>
+            <div class="act2-btns">
+              <a class="btn btn-quiet-ink" id="livePdf" href="#" download>Download the PDF</a>
+              <button class="btn btn-teal" id="liveFixed" type="button">Scan the fixed version</button>
+            </div>
+          </div>
+          <div class="live-diff" id="liveDiff" hidden>
+            <div class="diff-big"><b id="diffFixed">0</b><span>fixed</span></div>
+            <div class="diff-big"><b id="diffNew">0</b><span>new</span></div>
+            <div class="diff-big muted-b"><b id="diffOpen">0</b><span>still open</span></div>
+            <p class="diff-note" id="diffNote">Still open: the demo lab is served over plain HTTP, which is true for both versions.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -354,6 +409,8 @@ fixed: 3   new: 0   still open: 4</code></pre>
       </div>
     </div>
   </footer>
-  <script src="/static/site.js?v=2.3.0"></script>
+  <script src="/static/site.js?v=2.4.0"></script>
+  <script src="/static/live.js?v=2.4.0"></script>
+  <script src="/static/landing-live.js?v=2.4.0"></script>
 </body>
 </html>

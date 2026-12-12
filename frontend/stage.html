@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PENTRIX AI — Live stage</title>
+  <meta name="description" content="Full-screen live scan view for demos and presentations." />
+  <meta name="theme-color" content="#07111F" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/static/stage.css?v=2.4.0" />
+  <script src="/static/i18n-dyn.js?v=2.4.0"></script>
+  <script src="/static/i18n-site.js?v=2.4.0"></script>
+  <script src="/static/i18n.js?v=2.4.0"></script>
+</head>
+<body class="stage" data-act="0">
+  <header class="st-top">
+    <a class="st-brand" href="/"><img src="/static/pentrix-logo.png" alt="" width="40" height="40" /><span>PENTRIX AI</span></a>
+    <div class="st-live"><span class="st-dot" aria-hidden="true"></span><span id="stAct">Live scan</span></div>
+    <div class="st-target" dir="auto" id="stTarget">northwind demo shop</div>
+    <div class="st-clock" dir="ltr" id="stClock">00.0</div>
+  </header>
+
+  <main class="st-main">
+    <ol class="st-track" id="stTrack">
+      <li data-k="target"><i></i><span>Target</span></li>
+      <li data-k="audit"><i></i><span>Audit</span></li>
+      <li data-k="scan"><i></i><span>Scan</span></li>
+      <li data-k="analysis"><i></i><span>Analysis</span></li>
+      <li data-k="finding"><i></i><span>Finding</span></li>
+      <li data-k="evidence" class="gate"><i></i><span>Evidence</span></li>
+      <li data-k="verification" class="gate"><i></i><span>Verification</span></li>
+      <li data-k="memory"><i></i><span>Memory</span></li>
+      <li data-k="report" class="gate"><i></i><span>Report</span></li>
+    </ol>
+
+    <section class="st-body">
+      <div class="st-counts">
+        <div class="stc"><b id="stFound">0</b><span>Findings</span></div>
+        <div class="stc ok"><b id="stConfirmed">0</b><span>Confirmed by live replay</span></div>
+        <div class="stc hot"><b id="stCrit">0</b><span>Critical and high</span></div>
+      </div>
+      <ul class="st-feed" id="stFeed" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <div class="st-idle" id="stIdle">
+    <h1>Every finding comes with proof.</h1>
+    <p>A real scan of our demo shop, running now on this server.</p>
+    <button class="st-go" id="stGo" type="button">Start the live scan</button>
+    <p class="st-keys"><kbd>Space</kbd> start · <kbd>F</kbd> full screen · <kbd>R</kbd> restart</p>
+    <p class="st-err" id="stErr" hidden></p>
+  </div>
+
+  <div class="st-next" id="stNext" hidden>
+    <div><b id="stSummary">17 findings, all confirmed</b><span>Next: scan the same shop after every fix</span></div>
+    <button class="st-go small" id="stGo2" type="button">Scan the fixed version</button>
+  </div>
+
+  <div class="st-final" id="stFinal" hidden>
+    <p class="st-final-k">Same shop, after the fixes</p>
+    <div class="st-final-row">
+      <div><b id="sfFixed">0</b><span>fixed</span></div>
+      <div><b id="sfNew">0</b><span>new</span></div>
+      <div class="dim"><b id="sfOpen">0</b><span>still open</span></div>
+    </div>
+    <p class="st-final-note" id="sfNote">Still open: the demo lab is served over plain HTTP, which is true for both versions.</p>
+    <div class="st-final-act"><a class="st-go small ghost" id="stPdf" href="#" download>Download the PDF</a><button class="st-go small" id="stAgain" type="button">Run it again</button></div>
+  </div>
+
+  <script src="/static/live.js?v=2.4.0"></script>
+  <script src="/static/stage.js?v=2.4.0"></script>
+</body>
+</html>

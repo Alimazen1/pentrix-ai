@@ -23,7 +23,8 @@ from ..core import owner as owner_auth
 from ..core.cancel import request_stop as cancel_flag
 from ..core.command_guard import inspect_request
 from ..core.config import DEMO_SAFE_TARGETS, LAYER_LABELS, REPORTS_DIR, TLS_VERIFY, USER_AGENT
-from ..core.config import DEMO_LAB_ENABLED, DEMO_LAB_MODE, DEMO_LAB_URL
+from ..core.config import DEMO_LAB_ENABLED, DEMO_LAB_FIXED_URL, DEMO_LAB_MODE, DEMO_LAB_URL, LIVE_DEMO_COOLDOWN, LIVE_DEMO_ENABLED
+from ..core.config import LIVE_DEMO_CLIENT_ID, LIVE_DEMO_MAX_PER_DAY, LIVE_DEMO_MAX_PER_HOUR, LIVE_DEMO_URL
 from ..core import ai_impact
 from ..core.net import SafeFetcher, ScopeGuard, is_internal_host, is_lab_target
 from ..core.orchestrator import STAGES, run_pipeline
@@ -59,7 +60,7 @@ async def health():
     return {
         "status": "ok",
         "service": "PENTRIX AI",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "message": "AI-powered vulnerability detection — ready",
     }
 
@@ -291,6 +292,116 @@ async def get_scan_diff(scan_id: str, request: Request, against: Optional[str] =
     out = scan_diff.compare(db.get_findings(base["id"]), db.get_findings(scan_id))
     out.update(scan_id=scan_id, baseline_id=base["id"], target_url=scan.get("target_url"),
                baseline_at=base.get("created_at"), scan_at=scan.get("created_at"))
+    return out
+
+
+# ------------------------------------------------------------------ public live demo
+# Anyone may watch a real Light scan of the seeded demo lab (and its hardened twin). The target is fixed by the
+# server configuration and never taken from the request, so this cannot be used to scan anything else.
+# While a live demo scan is running, every visitor who presses the button joins that same scan.
+_live_state: dict = {"running": {}, "last_by_ip": {}, "starts": [], "reach": {}}
+_live_lock = None
+
+
+def _get_live_lock():
+    import asyncio
+    global _live_lock
+    if _live_lock is None:
+        _live_lock = asyncio.Lock()
+    return _live_lock
+
+
+class LiveDemoRequest(BaseModel):
+    variant: str = "vulnerable"   # "vulnerable" | "fixed"
+
+
+def _live_targets() -> dict:
+    out = {}
+    if DEMO_LAB_ENABLED and LIVE_DEMO_URL:
+        out["vulnerable"] = LIVE_DEMO_URL
+        if DEMO_LAB_FIXED_URL:
+            out["fixed"] = DEMO_LAB_FIXED_URL
+    return out
+
+
+async def _reachable(url: str) -> bool:
+    import time as _t
+    hit = _live_state["reach"].get(url)
+    if hit and _t.time() - hit[0] < 10:   # cache: the status endpoint is hit on every landing-page view
+        return hit[1]
+    ok = await _reachable_now(url)
+    _live_state["reach"][url] = (_t.time(), ok)
+    return ok
+
+
+async def _reachable_now(url: str) -> bool:
+    try:
+        async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, verify=TLS_VERIFY) as c:
+            r = await c.get(url, timeout=3.0)
+            return r.status_code < 500
+    except Exception:
+        return False
+
+
+@router.get("/demo/live")
+async def live_demo_status():
+    targets = _live_targets()
+    if not (LIVE_DEMO_ENABLED and targets):
+        return {"enabled": False}
+    return {"enabled": True, "variants": {k: await _reachable(v) for k, v in targets.items()}}
+
+
+@router.post("/demo/live")
+async def live_demo_start(payload: LiveDemoRequest, background: BackgroundTasks, request: Request):
+    import time as _t
+    targets = _live_targets()
+    if not (LIVE_DEMO_ENABLED and targets):
+        raise HTTPException(404, "The live demo is not enabled on this instance")
+    variant = payload.variant if payload.variant in targets else "vulnerable"
+    target = targets[variant]
+    async with _get_live_lock():   # one shared run per lab: concurrent clicks join instead of starting twice
+        # join a scan of the same lab that is still running
+        sid = _live_state["running"].get(variant)
+        if sid:
+            row = db.get_scan(sid)
+            if row and row.get("status") in ("queued", "running"):
+                return {"id": sid, "joined": True, "variant": variant, "target_url": target}
+        # cooldown per client IP and lab, so "scan the fixed version" right after act 1 is not blocked
+        ip = ((request.client.host if request.client else "") or "-") + "|" + variant
+        now = _t.time()
+        wait = LIVE_DEMO_COOLDOWN - (now - _live_state["last_by_ip"].get(ip, 0))
+        if wait > 0:
+            raise HTTPException(429, f"Please wait {int(wait) + 1} seconds before starting another live demo")
+        starts = _live_state["starts"] = [x for x in _live_state["starts"] if now - x < 86400]
+        if len(starts) >= LIVE_DEMO_MAX_PER_DAY or sum(1 for x in starts if now - x < 3600) >= LIVE_DEMO_MAX_PER_HOUR:
+            raise HTTPException(429, "The live demo is busy right now. Please try again a bit later")
+        if not await _reachable_now(target):
+            raise HTTPException(503, "The demo lab is offline right now")
+        _live_state["last_by_ip"][ip] = now
+        if len(_live_state["last_by_ip"]) > 5000:
+            _live_state["last_by_ip"].clear()
+        starts.append(now)
+        scan_id = uuid.uuid4().hex[:12]
+        db.create_scan(scan_id, target, authorized=True, layers=[1, 2], is_demo=False, client_id=LIVE_DEMO_CLIENT_ID)
+        db.add_log(scan_id, f"Public live demo ({variant} lab). Target fixed by server configuration: {target}", "info")
+        _live_state["running"][variant] = scan_id
+    # owner=True: the target is the server's own lab, never user input; mode stays Light.
+    background.add_task(run_pipeline, scan_id, target, [1, 2], True, "light", None, False)
+    return {"id": scan_id, "joined": False, "variant": variant, "target_url": target}
+
+
+@router.get("/demo/compare")
+async def live_demo_compare(before: str, after: str):
+    """Compare a scan of the vulnerable lab with a scan of its hardened twin (public demo only)."""
+    from ..core import scan_diff
+    targets = set(_live_targets().values())
+    b, a = db.get_scan(before), db.get_scan(after)
+    if not b or not a:
+        raise HTTPException(404, "Scan not found")
+    if b.get("target_url") not in targets or a.get("target_url") not in targets:
+        raise HTTPException(400, "Only live demo scans can be compared here")
+    out = scan_diff.compare(db.get_findings(before), db.get_findings(after))
+    out.update(before=before, after=after)
     return out
 
 

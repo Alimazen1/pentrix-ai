@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="PENTRIX AI",
     description="AI-powered web vulnerability detection. For authorized security testing only.",
-    version="2.3.0",
+    version="2.4.0",
     lifespan=lifespan,
 )
 
@@ -71,6 +71,14 @@ async def trust_page(request: Request):
         f = FRONTEND_DIR / f"{page}.html"
         if f.exists():
             return FileResponse(f)
+    raise StarletteHTTPException(status_code=404)
+
+
+@app.get("/stage")
+async def stage_page():
+    f = FRONTEND_DIR / "stage.html"
+    if f.exists():
+        return FileResponse(f)
     raise StarletteHTTPException(status_code=404)
 
 

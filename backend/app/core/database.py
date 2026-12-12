@@ -258,7 +258,8 @@ def get_scan(scan_id: str) -> Optional[Dict[str, Any]]:
 def list_scans_all(limit: int = 100) -> List[Dict[str, Any]]:
     """Every scan on this instance (owner dashboard only)."""
     with get_conn() as conn:
-        rows = conn.execute("SELECT * FROM scans ORDER BY created_at DESC LIMIT ?", (int(limit),)).fetchall()
+        rows = conn.execute("SELECT * FROM scans WHERE client_id IS NULL OR client_id != 'live-demo' "
+                            "ORDER BY created_at DESC LIMIT ?", (int(limit),)).fetchall()
         return [_scan_row(r) for r in rows]
 
 
@@ -554,7 +555,8 @@ def get_overview(client_id: Optional[str] = None, all_scans: bool = False) -> Di
     }
     if not all_scans and not client_id:
         return out
-    where, args = ("", ()) if all_scans else ("WHERE client_id = ?", (client_id,))
+    # public live-demo scans (client_id 'live-demo') never appear in the owner's history
+    where, args = ("WHERE client_id IS NULL OR client_id != 'live-demo'", ()) if all_scans else ("WHERE client_id = ?", (client_id,))
     with get_conn() as conn:
         rows = conn.execute(
             f"SELECT id, target_url, status, created_at, updated_at, summary_json FROM scans {where} ORDER BY created_at DESC",
