@@ -77,7 +77,8 @@
     $("cfSev").className = "cf-sev sev-" + c.sev;
     $("cfSev").textContent = tr(c.sevLabel);
     // keep file names like ".env" left-to-right inside Arabic text
-    $("cfTitle").textContent = tr(c.title).replace(/(^|\s)(\.[\w.\/-]+)/g, "$1\u2066$2\u2069");
+    const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+    $("cfTitle").innerHTML = esc(tr(c.title).replace(/[\u2066-\u2069]/g, "")).replace(/(^|\s)(\.[\w.\/-]+)/g, '$1<bdi dir="ltr">$2</bdi>');
     $("cfCvss").textContent = "CVSS " + c.cvss;
     $("cfTarget").textContent = c.target;
     $("cfCwe").textContent = c.cwe;

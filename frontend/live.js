@@ -38,7 +38,7 @@
   }
 
   // keep file and path tokens such as ".env" or ".git/HEAD" left-to-right inside Arabic text
-  const bidi = (s) => String(s || "").replace(/(^|[\s(])(\.[\w.\/-]+)/g, "$1\u2066$2\u2069");
+  const bidi = (s) => String(s || "").replace(/[\u2066-\u2069]/g, "").replace(/(^|[\s(])(\.[\w.\/-]+)/g, "$1\u200E$2\u200E");
 
   window.PXLive = {
     bidi,
