@@ -271,13 +271,22 @@ def _netloc_key(url: str) -> str:
 LAB_TARGETS = {k for k in (_netloc_key(x.strip()) for x in os.getenv("PENTRIX_LAB_TARGETS", "").split(",") if x.strip()) if k}
 # Hardened twin of the demo lab (same pages, everything fixed) for the before/after demo.
 DEMO_LAB_FIXED_URL = os.getenv("PENTRIX_DEMO_LAB_FIXED_URL", "http://127.0.0.1:8089/").strip()
+# Vulnerable lab used by the public live demo (defaults to the demo-lab preset). Lets the live demo use the
+# benchmark lab while the console's owner-only demo-lab preset keeps pointing at another lab.
+LIVE_DEMO_URL = os.getenv("PENTRIX_LIVE_DEMO_URL", "").strip() or DEMO_LAB_URL
 # Public live demo: anyone may start a Light scan of the two lab URLs above (never any other target).
 LIVE_DEMO_ENABLED = os.getenv("PENTRIX_LIVE_DEMO", "1") == "1"
 LIVE_DEMO_COOLDOWN = int(os.getenv("PENTRIX_LIVE_DEMO_COOLDOWN", "20"))   # seconds between starts per client IP
+# Global caps on NEW live demo scans (joining a running one is free). Bounds server load and LLM spend.
+LIVE_DEMO_MAX_PER_HOUR = int(os.getenv("PENTRIX_LIVE_DEMO_MAX_PER_HOUR", "20"))
+LIVE_DEMO_MAX_PER_DAY = int(os.getenv("PENTRIX_LIVE_DEMO_MAX_PER_DAY", "120"))
+LIVE_DEMO_CLIENT_ID = "live-demo"   # tag for public demo scans; hidden from scan history lists
 if DEMO_LAB_ENABLED and DEMO_LAB_URL:
     LAB_TARGETS.add(_netloc_key(DEMO_LAB_URL))
     if DEMO_LAB_FIXED_URL:
         LAB_TARGETS.add(_netloc_key(DEMO_LAB_FIXED_URL))
+    if LIVE_DEMO_URL:
+        LAB_TARGETS.add(_netloc_key(LIVE_DEMO_URL))
 LAB_TARGETS.discard("")
 
 # ---------------------------------------------------------------- Phase 3: autonomous AI agent (plans the SCAN stage)
