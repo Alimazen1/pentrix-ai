@@ -496,9 +496,44 @@
           $("openJsonReport").hidden=false; $("openJsonReport").href=`/api/report/${id}?format=json`;
           $("dlHtmlReport").hidden=false; $("dlHtmlReport").href=`/api/report/${id}?format=download-html`;
           $("dlPdfReport").hidden=false; $("dlPdfReport").href=`/api/report/${id}?format=pdf`;
+          $("cmpScanBtn").hidden=false; $("cmpScanBtn").onclick=()=>loadScanDiff(id);
         }
+        $("delScanBtn").hidden=false; $("delScanBtn").onclick=()=>deleteScan(id);
       }
     } catch(e){ console.error(e); }
+  }
+
+  /* ------------------------------- Scan comparison and deletion */
+  async function loadScanDiff(id) {
+    const box = $("diffPanel");
+    box.hidden = false;
+    box.innerHTML = `<p class="muted">${esc(t("Comparing with the previous scan of this target…"))}</p>`;
+    try {
+      const d = await api("/api/scan/" + encodeURIComponent(id) + "/diff");
+      const n = d.counts || {};
+      const list = (items) => items.length ? `<ul class="diff-list">${items.map(f =>
+        `<li><span class="sev-dot sev-${esc(f.severity)}"></span>${esc(t(f.title || ""))}</li>`).join("")}</ul>` : `<p class="muted small">${esc(t("None"))}</p>`;
+      box.innerHTML = `
+        <div class="diff-head"><h3>${esc(t("What changed since the previous scan"))}</h3>
+          <span class="muted small">${esc(tf("Baseline {0}", d.baseline_id))}</span></div>
+        <div class="diff-cols">
+          <div class="diff-col ok"><b>${n.fixed||0}</b><span>${esc(t("Fixed"))}</span>${list(d.fixed||[])}</div>
+          <div class="diff-col bad"><b>${n.new||0}</b><span>${esc(t("New"))}</span>${list(d.new||[])}</div>
+          <div class="diff-col"><b>${n.still_open||0}</b><span>${esc(t("Still open"))}</span>${list(d.still_open||[])}</div>
+        </div>`;
+    } catch (e) {
+      box.innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    }
+  }
+
+  async function deleteScan(id) {
+    if (!window.confirm(t("Delete this scan, its findings and its evidence permanently?"))) return;
+    try {
+      await api("/api/scan/" + encodeURIComponent(id), { method: "DELETE" });
+      toast(t("Scan deleted"));
+      location.hash = "#/overview";
+      setTimeout(() => location.reload(), 400);
+    } catch (e) { toast(e.message); }
   }
 
   /* ------------------------------- Before / After AI panel (derived from the stored scan) */

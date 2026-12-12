@@ -20,7 +20,7 @@
       "يفحص PENTRIX AI تطبيقات الويب المصرّح لك باختبارها، ثم يعيد تجربة كل ثغرة على الهدف الحي. تعرف ما تأكَّد وما لم يتأكَّد، وترى الدليل وطريقة الإصلاح — بالعربية والإنجليزية.",
     "See the benchmark": "اطّلع على نتائج القياس",
     "Example case file": "مثال على ملف قضية",
-    "Critical": "حرجة", "Exposed .env environment file": "ملف بيئة ‎.env مكشوف",
+    "Critical": "حرجة", "Exposed .env environment file": "ملف البيئة ⁦.env⁩ مكشوف",
     "Target": "الهدف", "Probe": "الفحص", "Evidence": "الدليل", "Live replay": "إعادة التجربة الحية", "Fix": "الإصلاح",
     "Remove the file from the web root and rotate every secret it contained.": "احذف الملف من جذر الموقع وغيّر كل الأسرار التي كان يحتويها.",
     "Confirmed by live replay": "مؤكَّدة بإعادة التجربة الحية",
@@ -154,6 +154,16 @@
     "Page not found": "الصفحة غير موجودة",
     "This address is outside the scope of this site. Check the link, or start again from the home page.": "هذا العنوان خارج نطاق الموقع. تحقّق من الرابط، أو ابدأ من الصفحة الرئيسية.",
   };
+  Object.assign(D, {
+    "Compare with previous scan": "قارن مع الفحص السابق", "Delete scan": "احذف الفحص",
+    "Comparing with the previous scan of this target…": "جارٍ المقارنة مع الفحص السابق لهذا الهدف…",
+    "What changed since the previous scan": "ما الذي تغيّر منذ الفحص السابق", "Baseline {0}": "الفحص المرجعي {0}",
+    "Fixed": "أُصلحت", "New": "جديدة", "Still open": "ما زالت مفتوحة", "None": "لا شيء",
+    "Delete this scan, its findings and its evidence permanently?": "هل تريد حذف هذا الفحص وثغراته وأدلته نهائياً؟",
+    "Scan deleted": "حُذف الفحص",
+    "No earlier completed scan of this target to compare with": "لا يوجد فحص مكتمل سابق لهذا الهدف للمقارنة معه",
+    "Stop the scan before deleting it": "أوقف الفحص قبل حذفه",
+  });
   for (const k in D) X.dict[k] = D[k];
 
   X.html.s_hero_proof = "في مختبر القياس، وجد فحص خفيف استغرق 14 ثانية <strong>16 من 16</strong> ثغرة مزروعة، و<strong>صفر إنذارات كاذبة</strong> في النسخة المُحصَّنة.";

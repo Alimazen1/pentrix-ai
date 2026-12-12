@@ -8,15 +8,16 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
   <script>
     /* Presenter mode early flag (avoids a layout flash): ?present=1 on, ?present=0 off, else the saved UI preference */
     (function(){try{var q=new URLSearchParams(location.search).get("present"),on=q==="1"||q==="true"?true:(q==="0"||q==="false"?false:localStorage.getItem("pentrix_present")==="1");
       if(q!==null){localStorage.setItem("pentrix_present",on?"1":"0");}
       if(on)document.documentElement.classList.add("presenting");}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=1.3.2" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.2.0" />
   <script src="/static/i18n-dyn.js?v=1.3.2"></script>
+  <script src="/static/i18n-site.js?v=2.2.0"></script>
   <script src="/static/i18n.js?v=1.3.2"></script>
 </head>
 <body class="app-shell">
@@ -302,8 +303,11 @@
                 <a class="btn btn-ghost btn-sm" id="openJsonReport" href="#" target="_blank" rel="noopener" hidden>JSON</a>
                 <a class="btn btn-ghost btn-sm" id="dlHtmlReport" href="#" download hidden>Download HTML</a>
                 <a class="btn btn-primary pdf-cta" id="dlPdfReport" href="#" download hidden><span aria-hidden="true">⬇</span> Download PDF report</a>
+                <button class="btn btn-ghost btn-sm" id="cmpScanBtn" type="button" hidden>Compare with previous scan</button>
+                <button class="btn btn-ghost btn-sm btn-danger-ghost" id="delScanBtn" type="button" hidden>Delete scan</button>
               </div>
             </div>
+            <div class="diff-panel" id="diffPanel" hidden></div>
             <div class="summary-box" id="summaryBox"><p class="muted">Summary appears when the scan finishes.</p></div>
           </div>
         </div>
@@ -438,6 +442,6 @@
   <div class="toast" id="toast"></div>
   <div class="skel" id="skel" hidden></div>
   <button class="btn btn-primary btn-sm present-exit" id="presentExit" type="button">Exit presenter mode</button>
-  <script src="/static/app.js?v=1.3.2"></script>
+  <script src="/static/app.js?v=2.2.0"></script>
 </body>
 </html>
