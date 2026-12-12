@@ -1,0 +1,23 @@
+# Demo labs for the public live demo (landing page "Watch a real scan" and /stage).
+# Deliberately insecure test shop - binds to 127.0.0.1 only and must never be exposed directly.
+#   sudo cp deploy/pentrix-lab@.service /etc/systemd/system/
+#   sudo systemctl enable --now pentrix-lab@vulnerable:8088 pentrix-lab@hardened:8089
+[Unit]
+Description=PENTRIX demo lab (%i)
+After=network-online.target
+
+[Service]
+Type=simple
+User=pentrix
+WorkingDirectory=/opt/pentrix
+ExecStart=/bin/sh -c 'exec /opt/pentrix/.venv/bin/python benchmark/lab_app.py --profile "$(echo %i | cut -d: -f1)" --port "$(echo %i | cut -d: -f2)"'
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=80M
+
+[Install]
+WantedBy=multi-user.target
