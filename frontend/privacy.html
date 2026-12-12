@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy — PENTRIX AI</title>
+  <meta name="description" content="What PENTRIX AI stores about your scans, who can see it and how to delete it." />
+  <meta name="theme-color" content="#07111F" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/static/site.css?v=2.2.0" />
+  <script src="/static/i18n-site.js?v=2.2.0"></script>
+  <script src="/static/i18n.js?v=2.2.0"></script>
+</head>
+<body class="site">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="PENTRIX AI home"><img src="/static/pentrix-logo.png" alt="" width="34" height="34" /><span>PENTRIX AI</span></a>
+      <div class="nav-actions">
+        <button class="btn btn-quiet" type="button" data-lang-toggle>العربية</button>
+        <a class="btn btn-solid" href="/app">Open the console</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="doc">
+    <div class="doc-wrap">
+      <article data-l="en" lang="en" dir="ltr">
+        <h1>Privacy</h1>
+        <p class="updated">Last updated: 12 December 2026</p>
+        <p>PENTRIX AI is a security scanner. To do its job it has to store what it found. This page explains exactly what that is, who can see it, and how to remove it. It describes the software as published; the operator of each PENTRIX instance is responsible for how that instance is run.</p>
+        <h2>What a scan stores</h2>
+        <ul>
+          <li>The target URL, the scan mode, timestamps and the scan’s progress log.</li>
+          <li>Findings: titles, severity, CVSS, the request that was sent and short excerpts of the response used as evidence, with a hash of the evidence.</li>
+          <li>A random browser identifier (kept in your browser’s local storage) so that you see your own scans and not other people’s. It is not linked to your name or email.</li>
+          <li>For domains you verify: the DNS TXT token issued to you.</li>
+          <li>Per-target statistics about which checks found something, used to order future scans of the same target.</li>
+        </ul>
+        <h2>What a scan never stores</h2>
+        <ul>
+          <li>Credentials for authenticated scanning (cookies, tokens, headers, passwords). They are held in memory for that scan only and are redacted from logs, evidence and reports.</li>
+          <li>Accounts, names, emails or payment details. PENTRIX has no user accounts.</li>
+          <li>Advertising or third-party tracking scripts. The site loads fonts from Google Fonts; nothing else is loaded from third parties.</li>
+        </ul>
+        <h2>AI processing</h2>
+        <p>If the operator configures an AI provider key, PENTRIX sends the AI a summary of each important finding: its title, type, severity and short evidence excerpts with secrets, tokens and cookies masked first. The AI provider’s own privacy terms apply to that request. Without a key, nothing leaves the server except the scan requests themselves.</p>
+        <h2>Who can see your scans</h2>
+        <p>The browser or CLI client that started a scan, anyone you share the scan ID with, and the operator of the instance. Scan IDs are random and are not listed publicly.</p>
+        <h2>Deleting a scan</h2>
+        <p>Open the scan in the console and delete it, or call <code>DELETE /api/scan/&lt;id&gt;</code> from the client that started it. This permanently removes the scan, its findings, evidence and logs. Per-target statistics are aggregates and are kept.</p>
+        <h2>Questions</h2>
+        <p>See the <a href="/contact">contact page</a>.</p>
+      </article>
+      <article data-l="ar" lang="ar" dir="rtl" data-no-i18n>
+        <h1>الخصوصية</h1>
+        <p class="updated">آخر تحديث: 12 ديسمبر 2026</p>
+        <p>PENTRIX AI أداة فحص أمني، ولكي تؤدي عملها يجب أن تحفظ ما وجدته. توضّح هذه الصفحة ما يُحفظ بالضبط، ومن يستطيع رؤيته، وكيف تحذفه. وهي تصف البرنامج كما هو منشور؛ ويتحمّل مشغّل كل نسخة من PENTRIX مسؤولية طريقة تشغيلها.</p>
+        <h2>ما يحفظه الفحص</h2>
+        <ul>
+          <li>رابط الهدف، ووضع الفحص، والأوقات، وسجل تقدّم الفحص.</li>
+          <li>الثغرات: العنوان والخطورة ودرجة CVSS، والطلب المرسل، ومقتطفات قصيرة من الاستجابة كدليل، مع بصمة لهذا الدليل.</li>
+          <li>معرّف عشوائي للمتصفح (محفوظ في التخزين المحلي لمتصفحك) لتظهر لك فحوصك أنت فقط. ولا يرتبط باسمك أو بريدك.</li>
+          <li>للنطاقات التي توثّقها: رمز DNS TXT الصادر لك.</li>
+          <li>إحصاءات لكل هدف عن الفحوص التي وجدت نتائج، تُستخدم لترتيب الفحوص القادمة للهدف نفسه.</li>
+        </ul>
+        <h2>ما لا يحفظه الفحص أبداً</h2>
+        <ul>
+          <li>بيانات الدخول للفحص الموثّق (الكوكيز والرموز والترويسات وكلمات المرور). تبقى في الذاكرة لذلك الفحص فقط، وتُحجب من السجلات والأدلة والتقارير.</li>
+          <li>الحسابات أو الأسماء أو البريد الإلكتروني أو بيانات الدفع. لا توجد حسابات مستخدمين في PENTRIX.</li>
+          <li>نصوص إعلانية أو تتبّع من أطراف ثالثة. يحمّل الموقع الخطوط من Google Fonts، ولا شيء غيرها من أطراف خارجية.</li>
+        </ul>
+        <h2>المعالجة بالذكاء الاصطناعي</h2>
+        <p>إذا ضبط المشغّل مفتاحاً لمزوّد ذكاء اصطناعي، يرسل PENTRIX ملخّصاً لكل ثغرة مهمة: العنوان والنوع والخطورة ومقتطفات قصيرة من الدليل بعد حجب الأسرار والرموز والكوكيز. وتنطبق شروط الخصوصية الخاصة بالمزوّد على هذا الطلب. ومن دون مفتاح، لا يغادر الخادمَ شيءٌ سوى طلبات الفحص نفسها.</p>
+        <h2>من يستطيع رؤية فحوصك</h2>
+        <p>المتصفح أو أداة سطر الأوامر التي بدأت الفحص، وأي شخص تشاركه معرّف الفحص، ومشغّل النسخة. معرّفات الفحص عشوائية ولا تُعرض علناً.</p>
+        <h2>حذف فحص</h2>
+        <p>افتح الفحص في لوحة التحكم واحذفه، أو استدعِ <code dir="ltr">DELETE /api/scan/&lt;id&gt;</code> من الجهاز الذي بدأه. يُحذف الفحص وثغراته وأدلته وسجلاته نهائياً. أما إحصاءات الأهداف فهي مجمّعة وتبقى.</p>
+        <h2>أسئلة</h2>
+        <p>راجع <a href="/contact">صفحة التواصل</a>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/"><img src="/static/pentrix-logo.png" alt="" width="28" height="28" /><span>PENTRIX AI</span></a>
+        <p>Web vulnerability scanning with proof, for authorized testing only.</p>
+      </div>
+      <nav class="foot-col" aria-label="Product">
+        <h3>Product</h3>
+        <a href="/app">Console</a>
+        <a href="/docs">API reference</a>
+        <a href="/#benchmark">Benchmark</a>
+        <a href="https://github.com/Alimazen1/pentrix-ai">Source code</a>
+      </nav>
+      <nav class="foot-col" aria-label="Trust">
+        <h3>Trust</h3>
+        <a href="/security">Security and disclosure</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms of use</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="foot-col">
+        <h3>Language</h3>
+        <button class="btn btn-quiet" type="button" data-lang-toggle>العربية</button>
+      </div>
+    </div>
+  </footer>
+  <script src="/static/site.js?v=2.2.0"></script>
+</body>
+</html>

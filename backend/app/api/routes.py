@@ -241,6 +241,22 @@ async def get_ai_impact(scan_id: str):
     return out
 
 
+@router.delete("/scan/{scan_id}")
+async def delete_scan(scan_id: str, request: Request):
+    """Delete a scan and its findings, logs and evidence. Allowed for the browser/CLI client that started it
+    and for the instance owner. Running scans must be stopped first."""
+    scan = db.get_scan(scan_id)
+    if not scan:
+        raise HTTPException(404, "Scan not found")
+    cid = _client_id(request)
+    if not (owner_auth.is_owner(request) or (cid and scan.get("client_id") == cid)):
+        raise HTTPException(403, "Only the client that started this scan, or the instance owner, can delete it")
+    if scan.get("status") in ("queued", "running"):
+        raise HTTPException(409, "Stop the scan before deleting it")
+    db.delete_scan(scan_id)
+    return {"ok": True, "deleted": scan_id}
+
+
 @router.get("/scan/{scan_id}/diff")
 async def get_scan_diff(scan_id: str, request: Request, against: Optional[str] = None):
     """Compare this scan with an earlier scan of the same target: fixed, new and still-open findings.
