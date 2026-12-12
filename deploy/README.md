@@ -41,3 +41,15 @@ The public live demo can only ever scan these two configured URLs (`PENTRIX_DEMO
 while a demo scan is running join that scan. Turn the feature off with `PENTRIX_LIVE_DEMO=0`; tune the
 per-IP cooldown with `PENTRIX_LIVE_DEMO_COOLDOWN` (seconds, default 20). If the labs are not running,
 the landing section stays hidden.
+
+If port 8088 is already used by another lab (for example the console's owner-only demo-lab preset), run the
+vulnerable twin on another loopback port and point the live demo at it:
+
+```bash
+sudo systemctl enable --now pentrix-lab@vulnerable:8090 pentrix-lab@hardened:8089
+echo 'PENTRIX_LIVE_DEMO_URL=http://127.0.0.1:8090/' | sudo tee -a /opt/pentrix/.env
+```
+
+Caps: `PENTRIX_LIVE_DEMO_MAX_PER_HOUR` (default 20) and `PENTRIX_LIVE_DEMO_MAX_PER_DAY` (default 120) new live scans;
+joining a running scan does not count. Live demo scans are tagged `live-demo` and hidden from scan history.
+
