@@ -1,0 +1,30 @@
+[Unit]
+Description=PENTRIX AI (FastAPI/uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pentrix
+Group=pentrix
+WorkingDirectory=/opt/pentrix
+EnvironmentFile=/opt/pentrix/.env
+Environment=PYTHONPATH=/opt/pentrix
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/pentrix/.venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/pentrix/data /opt/pentrix/reports
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target
+
+# Optional drop-in (pentrix.service.d/nuclei.conf): deep scans spawn nuclei inside the service cgroup.
+# [Service]
+# MemoryHigh=750M
+# MemoryMax=900M

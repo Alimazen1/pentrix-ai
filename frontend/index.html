@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PENTRIX AI — Authorized Web Vulnerability Detection</title>
+  <meta name="description" content="PENTRIX AI: Light, Deep and Aggressive authorized web assessments with nuclei, discovery, nmap, sqlmap, authenticated scanning, live verification and bilingual professional PDF reports." />
+  <meta property="og:title" content="PENTRIX AI" />
+  <meta property="og:description" content="AI-powered authorized web vulnerability detection — three modes, live verification, bilingual reports." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#05080f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="/static/landing.css?v=1.0.0" />
+  <script src="/static/i18n-dyn.js?v=1.0.0"></script>
+  <script src="/static/i18n.js?v=1.0.0"></script>
+</head>
+<body class="landing">
+  <nav class="lnav" id="nav">
+    <div class="container lnav-inner">
+      <a class="brand" href="/"><span class="logo-mark logo-img"><img src="/static/pentrix-logo.png" alt="PENTRIX AI logo"></span> PENTRIX <em>AI</em></a>
+      <div class="lnav-links">
+        <a href="#modes">Modes</a>
+        <a href="#features">Features</a>
+        <a href="#engines">Engines</a>
+        <a href="#how">How it works</a>
+        <a href="#reports">Reports</a>
+        <a href="#safety">Safety</a>
+        <a href="#faq">FAQ</a>
+        <button class="btn btn-ghost btn-sm lang-btn" type="button" data-lang-toggle>العربية</button>
+        <a class="btn btn-primary btn-sm" href="/app">Launch Console</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <header class="lhero">
+    <div class="container lhero-grid">
+      <div class="reveal">
+        <div class="eyebrow">Authorized Offensive Security · Live Verification · Bilingual Reports</div>
+        <h1 data-i18n-html="hero_h1">Detect web vulnerabilities<br/>with <em>confidence</em></h1>
+        <p class="lead">
+          PENTRIX AI runs a staged assessment pipeline — Light, Deep or Aggressive — with live re-execution gates,
+          authenticated scanning, ownership checks and a kill switch. Built only for targets you are authorized to test.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/app">Launch Console</a>
+          <a class="btn btn-ghost" href="#modes">Compare scan modes</a>
+        </div>
+        <div class="trust-row">
+          <span>Authorization required</span>
+          <span>Live verification gates</span>
+          <span>CVSS v3.1 · Case files</span>
+          <span>AR + EN reports</span>
+        </div>
+      </div>
+      <aside class="terminal reveal" aria-hidden="true">
+        <div class="term-bar"><span></span><span></span><span></span><em>pentrix · live session</em></div>
+        <pre id="termDemo" class="term-body" dir="ltr"></pre>
+        <div class="pipe-mini" id="pipeMini"></div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- MODES -->
+  <section class="container modes-sec" id="modes">
+    <h2 class="reveal">Three scan modes</h2>
+    <p class="section-lead reveal">Pick the intensity that matches your authorization and risk appetite. Safety controls stay on in every mode.</p>
+    <div class="modes-grid">
+      <article class="mode-card reveal">
+        <div class="mode-top">
+          <span class="mode-badge light">Light</span>
+          <span class="mode-time">Minutes</span>
+        </div>
+        <h3>Fast baseline</h3>
+        <p>Passive built-in checks for perimeter and application hygiene — TLS/headers, cookies, exposed paths, XSS/SQLi indicators and more.</p>
+        <ul class="mode-list">
+          <li>Built-in Layer 1 + Layer 2 probes</li>
+          <li>Rate-limited, non-destructive</li>
+          <li>Ideal for first pass &amp; demos</li>
+        </ul>
+      </article>
+      <article class="mode-card featured reveal">
+        <div class="mode-top">
+          <span class="mode-badge deep">Deep</span>
+          <span class="mode-time">Up to ~30 min</span>
+        </div>
+        <h3>Read-only depth</h3>
+        <p>Everything in Light, plus asset discovery, technology fingerprinting with NVD/KEV CVE matching, katana crawl, nmap and thousands of read-only nuclei templates. GET-oriented and non-intrusive.</p>
+        <ul class="mode-list">
+          <li>subfinder · httpx · ffuf · katana</li>
+          <li>nuclei (read-only templates)</li>
+          <li>nmap ports/services · tech → CVE</li>
+          <li>Owner instance or DNS-verified domains</li>
+        </ul>
+      </article>
+      <article class="mode-card reveal">
+        <div class="mode-top">
+          <span class="mode-badge aggr">Aggressive</span>
+          <span class="mode-time">Authorized only</span>
+        </div>
+        <h3>Active exploitation</h3>
+        <p>Everything in Deep, plus non-destructive active exploitation payloads (SSTI, LFI, SQLi, RCE, SSRF, XXE, XSS, JWT…) and sqlmap confirmation. Never DoS or destructive methods — still gated to owner / DNS-verified targets.</p>
+        <ul class="mode-list">
+          <li>Deep engines + active checks</li>
+          <li>sqlmap for advanced SQLi</li>
+          <li>Not available on demo targets</li>
+          <li>Confirm in the console before start</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="container features-sec" id="features">
+    <h2 class="reveal">Everything in one console</h2>
+    <p class="section-lead reveal">From discovery to a professional bilingual PDF — staged, verified and ready for remediation.</p>
+    <div class="fgrid">
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="17" r="3"/></svg></div>
+        <h3>Live staged pipeline</h3>
+        <p>Nine stages stream into the session UI: Target → Audit → Scan → Analysis → Finding → Evidence → Verification → Memory → Report.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <h3>Verification gates</h3>
+        <p>Every finding is replayed against the live target. Confirmed or Unverified — never silently dropped.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg></div>
+        <h3>Authenticated scanning</h3>
+        <p>Scan as a logged-in user with cookies, bearer tokens, custom headers or form login. Credentials stay in memory for that scan only.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7h-7"/><path d="M3 10V3h7"/><path d="M3 10l7 7"/></svg></div>
+        <h3>Asset discovery</h3>
+        <p>Passive subdomains (subfinder), live probing (httpx), content discovery (ffuf) and in-scope crawling with katana.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
+        <h3>nuclei + CVE matching</h3>
+        <p>Thousands of curated read-only nuclei templates, plus technology fingerprinting matched to NVD and CISA KEV.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div>
+        <h3>nmap + sqlmap</h3>
+        <p>Perimeter port/service inventory with nmap. Advanced SQLi confirmation with sqlmap in Aggressive mode.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></div>
+        <h3>CVSS + case file</h3>
+        <p>Base score, vector, evidence hash, probe and ready-fix snippets mapped to OWASP, ATT&amp;CK, SOC 2 and ISO 27001.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18"/><path d="M5 8h14M5 16h14"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg></div>
+        <h3>Full Arabic UI (RTL)</h3>
+        <p>Switch the entire console and landing page to Arabic with proper right-to-left layout — saved in your browser.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ENGINES -->
+  <section class="engines" id="engines">
+    <div class="container">
+      <h2 class="reveal">Engines under the hood</h2>
+      <p class="section-lead reveal">Industry-grade open-source tooling, orchestrated with budgets, scope guards and live verification.</p>
+      <div class="engine-row reveal">
+        <div class="engine-chip"><b>nuclei</b><span>Read-only templates</span></div>
+        <div class="engine-chip"><b>subfinder</b><span>Passive DNS</span></div>
+        <div class="engine-chip"><b>httpx</b><span>Live probing</span></div>
+        <div class="engine-chip"><b>ffuf</b><span>Content discovery</span></div>
+        <div class="engine-chip"><b>katana</b><span>In-scope crawler</span></div>
+        <div class="engine-chip"><b>nmap</b><span>Ports &amp; services</span></div>
+        <div class="engine-chip"><b>sqlmap</b><span>Aggressive SQLi</span></div>
+        <div class="engine-chip"><b>NVD + KEV</b><span>CVE matching</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2 class="reveal">How it works</h2>
+      <p class="section-lead reveal">A repeatable pipeline from authorization to a remediable report.</p>
+      <div class="how-grid">
+        <div class="how-step reveal"><span>01</span><h3>Authorize</h3><p>Confirm permission. Non-demo targets need DNS TXT ownership proof (or owner mode on this instance).</p></div>
+        <div class="how-step reveal"><span>02</span><h3>Choose mode</h3><p>Light for a fast baseline, Deep for read-only depth, Aggressive for authorized active exploitation.</p></div>
+        <div class="how-step reveal"><span>03</span><h3>Scan &amp; verify</h3><p>Engines run under scope and rate limits. Every finding is replayed live → Confirmed or Unverified.</p></div>
+        <div class="how-step reveal"><span>04</span><h3>Report &amp; fix</h3><p>Bilingual summary, HTML/Markdown/JSON and a professional PDF of confirmed-important findings — then retest.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="container reports-sec" id="reports">
+    <div class="reports-grid">
+      <div class="reveal">
+        <h2>Bilingual professional reports</h2>
+        <p class="section-lead">Executive summaries in Arabic and English, plus a downloadable PDF built for stakeholders.</p>
+        <ul class="report-points">
+          <li><strong>AI / template summaries</strong> — Arabic + English narrative grounded in the findings.</li>
+          <li><strong>Professional PDF</strong> — cover, KPIs, scope, per-finding CVSS/CWE/evidence/remediation, priority plan.</li>
+          <li><strong>Confirmed-important filter</strong> — drops version-inference-only CVEs and bulk informational noise.</li>
+          <li><strong>Also export</strong> HTML, Markdown and JSON from the live session.</li>
+        </ul>
+        <a class="btn btn-primary" href="/app">Open the console</a>
+      </div>
+      <div class="report-card reveal" aria-hidden="true">
+        <div class="report-card-top">PENTRIX AI · PDF</div>
+        <div class="report-card-title" dir="rtl">تقرير تقييم أمني<br/>الثغرات المؤكدة المهمة</div>
+        <div class="report-card-title-en">Security Assessment Report<br/>Confirmed Important Findings</div>
+        <div class="report-kpis">
+          <div><b>5.3</b><span>Top CVSS</span></div>
+          <div><b>12</b><span>Grouped items</span></div>
+          <div><b>AR+EN</b><span>Bilingual</span></div>
+        </div>
+        <div class="report-card-foot">Cover · Summary · Findings · Remediation plan</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="container" id="safety">
+    <h2 class="reveal">Safety &amp; guardrails</h2>
+    <p class="section-lead reveal">Aggressive does not mean careless — every mode keeps the same hard limits.</p>
+    <div class="safe-grid">
+      <div class="safe-card reveal"><h3>Authorization gate</h3><p data-i18n-html="safe_auth"><code>authorized=true</code> is mandatory. Local and internal targets are refused.</p></div>
+      <div class="safe-card reveal"><h3>Ownership proof</h3><p data-i18n-html="safe_own">Non-demo hosts need a DNS TXT token <code>pentrix-verify=&lt;token&gt;</code>.</p></div>
+      <div class="safe-card reveal"><h3>Command checker</h3><p>Destructive methods (DELETE/PUT/…) and dangerous patterns are blocked before any request is sent.</p></div>
+      <div class="safe-card reveal"><h3>Kill switch</h3><p>Stop a running scan between requests; the audit log records the halt.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container" id="faq">
+    <h2 class="reveal">FAQ</h2>
+    <div class="faq">
+      <details class="reveal"><summary>Is this only for authorized testing?</summary><p data-i18n-html="faq_auth">Yes. Scans without <code>authorized=true</code> are refused. Non-demo targets also require ownership proof.</p></details>
+      <details class="reveal"><summary>Are probes destructive?</summary><p>No. Light and Deep stay non-intrusive (Deep is read-only / GET-oriented). Aggressive sends real exploitation payloads to confirm issues, but never runs destructive methods, DoS or credential stuffing — and only on owner / DNS-verified targets.</p></details>
+      <details class="reveal"><summary>What is authenticated scanning?</summary><p>Optional cookies, bearer token, custom headers or form login so engines test the target as a logged-in user. Credentials are used in memory for that scan only and never stored in the browser, database or report.</p></details>
+      <details class="reveal"><summary>Do I need an API key?</summary><p>No. The offline rule-based engine and template bilingual summaries run without an LLM key. An optional key enables richer AI executive summaries.</p></details>
+      <details class="reveal"><summary>What is a demo target?</summary><p>Public labs such as demo.testfire.net skip ownership proof, run in Light mode for non-owners, and are labelled Demo target in the console.</p></details>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container reveal">
+      <h2>Ready to assess a target you own?</h2>
+      <p>Launch the console, confirm authorization, pick Light / Deep / Aggressive and run a staged session.</p>
+      <a class="btn btn-primary" href="/app">Launch Console</a>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="container foot">
+      <div><strong>PENTRIX AI</strong> — authorized web vulnerability detection.</div>
+      <div class="foot-links">
+        <a href="/app">Console</a>
+        <button class="btn btn-ghost btn-sm lang-btn" type="button" data-lang-toggle>العربية</button>
+      </div>
+    </div>
+  </footer>
+  <script src="/static/landing.js?v=1.0.0"></script>
+</body>
+</html>

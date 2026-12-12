@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# PENTRIX AI CLI launcher — prefers the app venv when installed on the server.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# When installed as /usr/local/bin/pentrix this script is replaced by a small wrapper;
+# locally, run via: PYTHONPATH=<app> python -m backend.cli …
+if [[ -x /opt/pentrix/.venv/bin/python ]]; then
+  export PYTHONPATH=/opt/pentrix${PYTHONPATH:+:$PYTHONPATH}
+  exec /opt/pentrix/.venv/bin/python -m backend.cli "$@"
+fi
+if [[ -x "$ROOT/.venv/bin/python" ]]; then
+  export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+  exec "$ROOT/.venv/bin/python" -m backend.cli "$@"
+fi
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m backend.cli "$@"

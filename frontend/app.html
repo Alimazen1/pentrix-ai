@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PENTRIX AI Console</title>
+  <meta name="description" content="PENTRIX AI assessment console" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
+  <script>
+    /* Presenter mode early flag (avoids a layout flash): ?present=1 on, ?present=0 off, else the saved UI preference */
+    (function(){try{var q=new URLSearchParams(location.search).get("present"),on=q==="1"||q==="true"?true:(q==="0"||q==="false"?false:localStorage.getItem("pentrix_present")==="1");
+      if(q!==null){localStorage.setItem("pentrix_present",on?"1":"0");}
+      if(on)document.documentElement.classList.add("presenting");}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=1.3.2" />
+  <script src="/static/i18n-dyn.js?v=1.3.2"></script>
+  <script src="/static/i18n.js?v=1.3.2"></script>
+</head>
+<body class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <a class="brand" href="/"><span class="logo-mark logo-img"><img src="/static/pentrix-logo.png" alt="PENTRIX AI logo"></span><span class="brand-text"><b>PENTRIX <em>AI</em></b><small id="wsName">Guest workspace</small></span></a>
+    <nav class="side-nav" aria-label="Main">
+      <div class="side-group">Workspace</div>
+      <a href="#/overview" data-route="overview"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
+      <a href="#/scan" data-route="scan"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New Scan</span></a>
+      <a href="#/audits" data-route="audits"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 12h6M9 16h4"/></svg><span>Audits</span></a>
+      <a href="#/session" data-route="session"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Live Session</span></a>
+      <a href="#/findings" data-route="findings"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>Findings</span></a>
+      <a href="#/dashboard" data-route="dashboard"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Analytics</span></a>
+      <a href="#/coverage" data-route="coverage"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Coverage</span></a>
+      <div class="side-group">Organization</div>
+      <a href="#/ownership" data-route="ownership"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/></svg><span>Domains</span></a>
+      <a href="#/memory" data-route="memory"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg><span>Memory</span></a>
+      <a href="#/settings" data-route="settings"><svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-sm" id="collapseSide" type="button">Collapse</button>
+      <a class="btn btn-ghost btn-sm" href="/">Marketing site</a>
+    </div>
+  </aside>
+
+  <div class="mainwrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="crumb-wrap">
+        <div class="crumb" id="crumb">Overview</div>
+        <div class="muted small" id="shortcutHint" data-i18n-html="shortcut_hint">Shortcuts: <kbd>N</kbd> new scan · <kbd>/</kbd> search · <kbd>Esc</kbd> close</div>
+      </div>
+      <div class="top-actions">
+        <input id="globalSearch" type="search" placeholder="Search findings…" />
+        <button class="btn btn-primary btn-sm" id="topNewScanBtn" type="button">New scan</button>
+        <button class="btn btn-ghost btn-sm" id="stopBtn" type="button" hidden>Stop scan</button>
+        <button class="btn btn-ghost btn-sm present-btn" id="presentBtn" type="button" aria-pressed="false" title="Presenter mode (P)">Presenter mode</button>
+        <button class="btn btn-ghost btn-sm lang-btn" type="button" data-lang-toggle>العربية</button>
+        <span class="pill" id="healthPill">…</span>
+      </div>
+    </header>
+
+    <main id="views">
+      <!-- OVERVIEW (Mission Control) -->
+      <section class="view" data-view="overview">
+        <div class="mc-head">
+          <div>
+            <h2 class="mc-title">Overview</h2>
+            <p class="muted mc-sub">Mission control: the live state of your audits.</p>
+            <p class="mc-proof"><span aria-hidden="true">🛡</span><span>Proof, not just alerts: findings carry their recorded evidence, and the ones marked Proof were reproduced live.</span></p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="#/scan">New Scan</a>
+        </div>
+        <div class="mc-tiles" id="mcTiles">
+          <div class="mc-tile"><span class="mc-label">Active scans</span><b class="mc-num" id="mcActive">0</b><span class="mc-hint" id="mcActiveHint">0 queued</span></div>
+          <div class="mc-tile"><span class="mc-label">Open findings</span><b class="mc-num" id="mcOpen">0</b><span class="mc-hint" id="mcOpenHint">0 from scans this week</span></div>
+          <div class="mc-tile mc-tile-hot"><span class="mc-label">Critical &amp; High</span><b class="mc-num" id="mcCH">0</b><span class="mc-hint" id="mcCHHint">0 need triage</span></div>
+          <div class="mc-tile"><span class="mc-label">Scans this month</span><b class="mc-num" id="mcMonth">0</b><span class="mc-hint" id="mcMonthHint">0 scans in total</span></div>
+        </div>
+        <div class="mc-grid">
+          <div class="panel mc-recent">
+            <div class="panel-head"><h3>Recent audits</h3><a class="mc-link" href="#/audits">View all</a></div>
+            <div id="mcRecent" class="audit-list"></div>
+          </div>
+          <div class="panel mc-sev">
+            <div class="panel-head"><h3>Findings by severity</h3></div>
+            <div id="mcSev" class="sev-bars"></div>
+            <p class="muted small" id="mcSevNote"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDITS (all scans) -->
+      <section class="view" data-view="audits" hidden>
+        <div class="mc-head">
+          <div>
+            <h2 class="mc-title">Audits</h2>
+            <p class="muted mc-sub">Every scan on this workspace. Open one to see its results and report.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="#/scan">New Scan</a>
+        </div>
+        <div class="panel"><div id="auditsAll" class="audit-list"></div></div>
+      </section>
+
+      <!-- DASHBOARD (Analytics) -->
+      <section class="view" data-view="dashboard" hidden>
+        <div class="kpi-row">
+          <div class="kpi"><b id="kpiFindings" data-count="0">0</b><span>Findings</span></div>
+          <div class="kpi"><b id="kpiConfirmed" data-count="0">0</b><span>Confirmed</span></div>
+          <div class="kpi"><b id="kpiAssets" data-count="0">0</b><span>Assets covered</span></div>
+          <div class="kpi"><b id="kpiRisk">—</b><span>Latest risk</span></div>
+        </div>
+        <div class="insight-row">
+          <div class="panel risk-panel" id="dashRiskPanel" hidden></div>
+          <div class="panel ai-impact" id="dashAiImpact" hidden></div>
+        </div>
+        <div class="chart-row">
+          <div class="panel"><h3>Severity mix</h3><div id="donut" class="chart"></div></div>
+          <div class="panel"><h3>Findings over sessions</h3><div id="lineChart" class="chart"></div></div>
+          <div class="panel"><h3>Coverage</h3><div id="barChart" class="chart"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Previous scans</h3><span class="muted small">Open one to review — not shown automatically</span></div>
+          <div id="recentScans" class="table-wrap"><div class="empty" data-i18n-html="empty_scans">No scans yet — press <kbd>N</kbd> to start.</div></div>
+        </div>
+      </section>
+
+      <!-- NEW SCAN -->
+      <section class="view" data-view="scan" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>New Scan</h2><span class="pill">Authorized testing only</span></div>
+          <div class="demo-lab" id="demoLabBox" hidden>
+            <div>
+              <b>Demo scan</b> <span class="chip" id="demoLabState">…</span>
+              <div class="muted small">Seeded vulnerable lab on this server — live, reliable findings for demos.</div>
+              <div class="muted small" dir="ltr" data-no-i18n id="demoLabUrl"></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="demoScanBtn" type="button">⚡ Run demo scan (seeded lab)</button>
+              <button class="btn btn-ghost" id="demoDeepBtn" type="button">Deep demo (all engines, slower)</button>
+              <button class="btn btn-ghost agent-cta" id="demoAgentBtn" type="button"><span aria-hidden="true">🤖</span> Autonomous AI agent demo</button>
+            </div>
+          </div>
+          <form class="form-grid" id="scanForm">
+            <div>
+              <label for="target">Target URL</label>
+              <input id="target" type="url" required placeholder="https://demo.testfire.net" dir="ltr" autocomplete="off" />
+              <div class="muted small" id="demoLabel"></div>
+            </div>
+            <fieldset class="layers">
+              <legend>Depth layers</legend>
+              <label><input type="checkbox" name="layer" value="1" checked /> Layer 1 — Perimeter</label>
+              <label><input type="checkbox" name="layer" value="2" checked /> Layer 2 — Application</label>
+              <label class="disabled"><input type="checkbox" disabled /> Layer 4 — Business logic (Coming soon)</label>
+              <label class="disabled"><input type="checkbox" disabled /> Layer 5 — Chained simulation (Coming soon)</label>
+            </fieldset>
+            <fieldset class="layers mode-fieldset" id="modeSet">
+              <legend>Scan mode</legend>
+              <div class="mode-grid">
+                <label class="mode-card mode-light">
+                  <input type="radio" name="scanmode" value="light" checked />
+                  <span class="mode-head"><span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mode-check" aria-hidden="true"></span></span>
+                  <span class="mode-title">Light</span>
+                  <span class="mode-desc">Passive built-in checks</span>
+                  <span class="mode-tags"><span class="mode-tag">Read-only</span></span>
+                </label>
+                <label class="mode-card mode-deep">
+                  <input type="radio" name="scanmode" value="deep" />
+                  <span class="mode-head"><span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></span><span class="mode-check" aria-hidden="true"></span></span>
+                  <span class="mode-title">Deep</span>
+                  <span class="mode-desc">+ asset discovery, CVE matching &amp; nuclei templates</span>
+                  <span class="mode-tags"><span class="mode-tag">Read-only</span><span class="mode-tag mode-tag-gate">Owner / DNS-verified</span></span>
+                </label>
+                <label class="mode-card mode-aggr">
+                  <input type="radio" name="scanmode" value="aggressive" />
+                  <span class="mode-head"><span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span class="mode-check" aria-hidden="true"></span></span>
+                  <span class="mode-title">Aggressive</span>
+                  <span class="mode-desc">+ ACTIVE exploitation (SSTI, LFI, SQLi, RCE, SSRF, XXE, XSS, JWT…)</span>
+                  <span class="mode-tags"><span class="mode-tag mode-tag-danger">Active payloads</span><span class="mode-tag mode-tag-gate">Owner / DNS-verified</span></span>
+                </label>
+              </div>
+              <div class="mode-notes">
+                <details class="mode-details">
+                  <summary>About Deep &amp; Aggressive modes</summary>
+                  <div class="muted small">Deep mode discovers subdomains and hidden paths, fingerprints technologies and matches their versions to known CVEs (NVD + CISA KEV), then runs thousands of read-only nuclei templates. It can take up to 30 minutes.</div>
+                </details>
+                  <div class="warn small" id="aggrWarn">⚠ Aggressive mode sends real exploitation payloads (GET/POST) to confirm vulnerabilities. Use it ONLY on targets you own or have verified via DNS TXT. It never runs destructive methods or DoS, but it actively attacks the target. Not available on demo targets.</div>
+              <div class="mode-status">
+                  <div class="muted small" id="modeHint"></div>
+                  <div class="chips" id="engineStatus"></div>
+                </div>
+              </div>
+            </fieldset>
+            <div class="agent-toggle" id="agentToggleBox">
+              <label class="agent-row"><span class="agent-ico" aria-hidden="true">🤖</span><span class="agent-text"><b>Autonomous AI agent</b><span class="agent-sub">— the AI plans and drives the scan itself</span></span><input type="checkbox" id="autonomous" class="switch-input" /><span class="switch" aria-hidden="true"></span></label>
+              <div class="muted small">Read-only actions inside the selected mode's safety limits; capped AI rounds and calls; every finding still goes through live-replay verification. Owner / DNS-verified only — falls back to the normal scan if the AI is unavailable.</div>
+            </div>
+            <details class="auth-panel" id="authPanel">
+              <summary>Authenticated session <span class="muted small">(optional)</span></summary>
+              <div class="auth-body">
+                <div class="muted small">Scan as a logged-in user to reach pages behind login. Credentials are sent only with this scan request, used in server memory for this scan, and never stored in this browser, the database or the report.</div>
+                <div class="muted small">Applied only on the owner instance or on DNS-verified domains — ignored for demo targets.</div>
+                <div>
+                  <label for="authKind">Session type</label>
+                  <select id="authKind">
+                    <option value="none">None (unauthenticated)</option>
+                    <option value="cookies">Cookies</option>
+                    <option value="bearer">Bearer token</option>
+                    <option value="headers">Custom headers</option>
+                    <option value="form">Form login</option>
+                  </select>
+                </div>
+                <div class="auth-fields" data-auth="cookies" hidden>
+                  <label for="authCookies">Cookie header</label>
+                  <textarea id="authCookies" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder="session=abc123; csrftoken=xyz"></textarea>
+                </div>
+                <div class="auth-fields" data-auth="bearer" hidden>
+                  <label for="authBearer">Bearer token</label>
+                  <input id="authBearer" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="eyJhbGciOi…" />
+                  <div class="muted small">Sent as: Authorization: Bearer &lt;token&gt;</div>
+                </div>
+                <div class="auth-fields" data-auth="headers" hidden>
+                  <label for="authHeaders">Custom headers (one per line, Name: value)</label>
+                  <textarea id="authHeaders" rows="4" dir="ltr" autocomplete="off" spellcheck="false" placeholder="X-API-Key: abc123&#10;Authorization: Bearer eyJ…"></textarea>
+                </div>
+                <div class="auth-fields auth-grid" data-auth="form" hidden>
+                  <div class="full">
+                    <label for="authLoginUrl">Login URL (must be in scope)</label>
+                    <input id="authLoginUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://app.example.com/login" />
+                  </div>
+                  <div>
+                    <label for="authUserField">Username field name</label>
+                    <input id="authUserField" type="text" dir="ltr" autocomplete="off" placeholder="username" />
+                  </div>
+                  <div>
+                    <label for="authPassField">Password field name</label>
+                    <input id="authPassField" type="text" dir="ltr" autocomplete="off" placeholder="password" />
+                  </div>
+                  <div>
+                    <label for="authUser">Username</label>
+                    <input id="authUser" type="text" dir="ltr" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div>
+                    <label for="authPass">Password</label>
+                    <input id="authPass" type="password" dir="ltr" autocomplete="new-password" />
+                  </div>
+                  <div class="full">
+                    <label for="authExtra">Extra form fields (optional, one per line, name=value)</label>
+                    <textarea id="authExtra" rows="2" dir="ltr" autocomplete="off" spellcheck="false" placeholder="csrf_token=abc123"></textarea>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <label class="check">
+              <input type="checkbox" id="authorized" required />
+              <span>I confirm I am legally authorized to test this target.</span>
+            </label>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="startBtn" type="submit">Run assessment</button>
+              <button class="btn btn-ghost" id="clearFormBtn" type="button">Clear form</button>
+            </div>
+          </form>
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-bar"><span id="progressBar"></span></div>
+            <div class="stage" id="stageText">Waiting…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SESSION -->
+      <section class="view" data-view="session" hidden>
+        <div class="panel session">
+          <div class="panel-head">
+            <div>
+              <h2>Live Session <span class="live-dot" id="liveDot"></span></h2>
+              <div class="session-meta" id="sessionMeta">No active session</div>
+            </div>
+            <div class="session-side">
+              <button class="btn btn-ghost btn-sm" id="newScanBtn" type="button">New scan</button>
+              <div class="session-clock"><span id="sessionElapsed">00:00</span><small id="sessionStatus">idle</small></div>
+            </div>
+          </div>
+          <div class="chips" id="sessionChips"></div>
+          <div class="chips" id="attackChips"></div>
+          <ol class="pipeline" id="pipeline"></ol>
+          <div class="stage-detail" id="stageDetail">Pipeline idle</div>
+        </div>
+        <div class="panel agent-panel" id="agentPanel" hidden></div>
+        <div class="insight-row">
+          <div class="panel risk-panel" id="riskPanel" hidden></div>
+          <div class="panel ai-impact" id="aiImpactPanel" hidden></div>
+        </div>
+        <div class="layout-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Operations Log</h3><span class="pill" id="scanIdPill">—</span></div>
+            <div class="log-box" id="logBox"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Summary</h3>
+              <div>
+                <a class="btn btn-ghost btn-sm" id="openHtmlReport" href="#" target="_blank" hidden>HTML</a>
+                <a class="btn btn-ghost btn-sm" id="openMdReport" href="#" target="_blank" hidden>Markdown</a>
+                <a class="btn btn-ghost btn-sm" id="openJsonReport" href="#" target="_blank" rel="noopener" hidden>JSON</a>
+                <a class="btn btn-ghost btn-sm" id="dlHtmlReport" href="#" download hidden>Download HTML</a>
+                <a class="btn btn-primary pdf-cta" id="dlPdfReport" href="#" download hidden><span aria-hidden="true">⬇</span> Download PDF report</a>
+              </div>
+            </div>
+            <div class="summary-box" id="summaryBox"><p class="muted">Summary appears when the scan finishes.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINDINGS -->
+      <section class="view" data-view="findings" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Findings</h2>
+            <div class="filters">
+              <select id="sevFilter"><option value="">All severities</option>
+                <option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option>
+              </select>
+              <select id="verdictFilter"><option value="">All verdicts</option>
+                <option value="CONFIRMED">CONFIRMED</option><option value="UNVERIFIED">UNVERIFIED</option><option value="PENDING">PENDING</option>
+              </select>
+              <select id="engineFilter"><option value="">All engines</option>
+                <option value="light">Built-in</option><option value="nuclei">nuclei</option><option value="discovery">Discovery</option><option value="tech_cve">CVE match</option><option value="nmap">nmap</option><option value="aggressive">Aggressive</option><option value="sqlmap">sqlmap</option>
+              </select>
+              <select id="stateFilter"><option value="">All lifecycle</option>
+                <option value="Open">Open</option><option value="Fix Deployed">Fix Deployed</option><option value="Retesting">Retesting</option><option value="Fixed">Fixed</option><option value="Still Vulnerable">Still Vulnerable</option>
+              </select>
+            </div>
+          </div>
+          <p class="mc-proof small">Findings marked Proof were reproduced by a live replay or carry a safe PoC. Open one to see its full case file.</p>
+          <div id="severityChips" class="chips"></div>
+          <div class="table-wrap">
+            <table class="data" id="findingsTable">
+              <thead>
+                <tr>
+                  <th data-sort="severity">Severity</th>
+                  <th data-sort="title">Title</th>
+                  <th data-sort="engine">Engine</th>
+                  <th data-sort="cvss_score">CVSS</th>
+                  <th data-sort="verdict">Verdict</th>
+                  <th data-sort="remediation_state">Lifecycle</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="findingsBody"><tr><td colspan="7" class="empty">No findings yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COVERAGE -->
+      <section class="view" data-view="coverage" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Coverage Ledger</h2></div>
+          <div class="cov-kpis" id="covKpis"></div>
+          <div class="cov-cols" id="covCols"></div>
+          <div class="table-wrap" id="covTable"></div>
+        </div>
+      </section>
+
+      <!-- MEMORY -->
+      <section class="view" data-view="memory" hidden>
+        <div class="panel" id="memoryPanel">
+          <div class="panel-head"><h2>Target Memory</h2><span class="pill" id="memHost">—</span></div>
+          <div class="mem-kpis">
+            <div><b id="memFacts">0</b><span>learned facts</span></div>
+            <div><b id="memScans">0</b><span>scans</span></div>
+            <div><b id="memFertile">0</b><span>fertile</span></div>
+            <div><b id="memBarren">0</b><span>barren</span></div>
+          </div>
+          <div id="memChecks" class="mem-checks"><p class="muted">No memory yet.</p></div>
+          <div class="mem-foot muted" id="memFoot"></div>
+        </div>
+      </section>
+
+      <!-- OWNERSHIP -->
+      <section class="view" data-view="ownership" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Ownership verification</h2></div>
+          <p class="muted" data-i18n-html="own_intro">Non-demo targets require a DNS TXT record <code>pentrix-verify=&lt;token&gt;</code> on the target domain before scanning. The record is re-checked each time a scan starts.</p>
+          <div class="form-grid">
+            <div>
+              <label for="ownHost">Host</label>
+              <input id="ownHost" type="text" placeholder="app.example.com" dir="ltr" autocomplete="off" />
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="issueTokenBtn" type="button">Issue token</button>
+              <button class="btn btn-ghost" id="verifyTokenBtn" type="button">Verify</button>
+            </div>
+            <div class="codeblock" id="ownResult" style="white-space:pre-wrap">Issue a token to see publish instructions.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Owner mode</h2><span class="pill" id="ownerPill">Locked</span></div>
+          <p class="muted">The owner of this PENTRIX instance can scan authorized targets without DNS verification. Enter the owner token to unlock it in this browser.</p>
+          <div class="form-grid">
+            <div>
+              <label for="ownerToken">Owner token</label>
+              <input id="ownerToken" type="password" autocomplete="current-password" placeholder="Owner token" />
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="ownerLoginBtn" type="button">Unlock owner mode</button>
+              <button class="btn btn-ghost" id="ownerLogoutBtn" type="button">Lock</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Finding drawer -->
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Finding</h3>
+      <button class="btn btn-ghost btn-sm" id="drawerClose" type="button">Close</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
+  <dialog class="confirm-dlg" id="aggrDialog">
+    <form method="dialog">
+      <h3>Confirm Aggressive scan</h3>
+      <p>Aggressive mode sends real exploitation payloads (SQLi, XSS, LFI, SSTI, SSRF…) and runs sqlmap against the target. Only continue if you own this target or have written permission to attack it.</p>
+      <p class="muted small" id="aggrDialogTarget" dir="ltr" data-no-i18n></p>
+      <div class="row-actions">
+        <button class="btn btn-ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn btn-danger" value="ok" type="submit" id="aggrConfirmBtn">I am authorized — start Aggressive scan</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast"></div>
+  <div class="skel" id="skel" hidden></div>
+  <button class="btn btn-primary btn-sm present-exit" id="presentExit" type="button">Exit presenter mode</button>
+  <script src="/static/app.js?v=1.3.2"></script>
+</body>
+</html>
