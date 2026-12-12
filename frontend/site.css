@@ -602,3 +602,5 @@ html[dir=rtl] .hero-canvas{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,
   .rot-caret,.term-body.typing .c.cur{animation:none}
 }
 .viz svg{width:100%;height:100%}
+.btn{line-height:1.25}
+@media (max-width:640px){.hero-cta .btn{flex:1 1 100%;white-space:normal;text-align:center}}
