@@ -20,7 +20,7 @@
       "يفحص PENTRIX AI تطبيقات الويب المصرّح لك باختبارها، ثم يعيد تجربة كل ثغرة على الهدف الحي. تعرف ما تأكَّد وما لم يتأكَّد، وترى الدليل وطريقة الإصلاح — بالعربية والإنجليزية.",
     "See the benchmark": "اطّلع على نتائج القياس",
     "Example case file": "مثال على ملف قضية",
-    "Critical": "حرجة", "Exposed .env environment file": "ملف البيئة ⁦.env⁩ مكشوف",
+    "Critical": "حرجة", "Exposed .env environment file": "ملف البيئة .env مكشوف",
     "Target": "الهدف", "Probe": "الفحص", "Evidence": "الدليل", "Live replay": "إعادة التجربة الحية", "Fix": "الإصلاح",
     "Remove the file from the web root and rotate every secret it contained.": "احذف الملف من جذر الموقع وغيّر كل الأسرار التي كان يحتويها.",
     "Confirmed by live replay": "مؤكَّدة بإعادة التجربة الحية",

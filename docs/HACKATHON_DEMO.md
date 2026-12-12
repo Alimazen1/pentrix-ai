@@ -6,7 +6,7 @@
 
 افتح `https://pentrix.dev/stage` على البروجكتر واضغط <kbd>F</kbd> لملء الشاشة:
 
-1. <kbd>Space</kbd>: يبدأ فحص حقيقي للمتجر المصاب (حوالي 14 ثانية)، وتضيء المراحل التسع، وتتساقط الثغرات ويُختم كل منها «مؤكَّدة».
+1. <kbd>Space</kbd>: يبدأ فحص حقيقي للمتجر المصاب (حوالي 70 ثانية على الخادم الحي، لأن طبقات الذكاء الاصطناعي تكتب المراجعة والإصلاحات والملخّص)، وتضيء المراحل التسع، وتتساقط الثغرات ويُختم كل منها «مؤكَّدة».
 2. <kbd>Space</kbd>: يُفحص المتجر نفسه بعد الإصلاحات، ثم تظهر النتيجة الكبيرة: **16 أُصلحت · 0 جديدة**.
 3. <kbd>R</kbd>: لإعادة العرض من البداية.
 
@@ -47,4 +47,4 @@ PENTRIX_LAB_TARGETS=127.0.0.1:8088,127.0.0.1:8089 PYTHONPATH=. uvicorn backend.a
 # Hackathon demo — 3 minutes (English)
 
 Message: **scanners give alerts; PENTRIX gives proof, and measures it.**
-Flow: landing case file → live Light scan of the lab (~14 s) → case file with replay → Before/After AI → compare with previous scan → benchmark table → GitHub Action → bilingual PDF.
+Flow: landing case file → live Light scan of the lab (~70 s on the live server, including the AI review, fixes and summary) → case file with replay → Before/After AI → compare with previous scan → benchmark table → GitHub Action → bilingual PDF.
