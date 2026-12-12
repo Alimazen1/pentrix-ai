@@ -73,7 +73,16 @@ async def meta():
         "scan_modes": ["light", "deep", "aggressive"],
         "nuclei": _nuclei_meta(),
         "demo_lab": ({"url": DEMO_LAB_URL, "mode": DEMO_LAB_MODE} if DEMO_LAB_ENABLED and DEMO_LAB_URL else None),
+        "ai": _ai_meta(),
     }
+
+
+def _ai_meta() -> dict:
+    try:
+        from ..core.llm import llm_configured
+        return {"configured": bool(llm_configured())}
+    except Exception:  # pragma: no cover
+        return {"configured": False}
 
 
 def _nuclei_meta() -> dict:

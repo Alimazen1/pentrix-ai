@@ -15,9 +15,9 @@
       if(q!==null){localStorage.setItem("pentrix_present",on?"1":"0");}
       if(on)document.documentElement.classList.add("presenting");}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=2.2.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.3.0" />
   <script src="/static/i18n-dyn.js?v=1.3.2"></script>
-  <script src="/static/i18n-site.js?v=2.2.0"></script>
+  <script src="/static/i18n-site.js?v=2.3.0"></script>
   <script src="/static/i18n.js?v=1.3.2"></script>
 </head>
 <body class="app-shell">
@@ -315,6 +315,7 @@
 
       <!-- FINDINGS -->
       <section class="view" data-view="findings" hidden>
+        <div class="scope-bar" data-scope-bar></div>
         <div class="panel">
           <div class="panel-head">
             <h2>Findings</h2>
@@ -356,6 +357,7 @@
 
       <!-- COVERAGE -->
       <section class="view" data-view="coverage" hidden>
+        <div class="scope-bar" data-scope-bar></div>
         <div class="panel">
           <div class="panel-head"><h2>Coverage Ledger</h2></div>
           <div class="cov-kpis" id="covKpis"></div>
@@ -366,6 +368,7 @@
 
       <!-- MEMORY -->
       <section class="view" data-view="memory" hidden>
+        <div class="scope-bar" data-scope-bar></div>
         <div class="panel" id="memoryPanel">
           <div class="panel-head"><h2>Target Memory</h2><span class="pill" id="memHost">—</span></div>
           <div class="mem-kpis">
@@ -413,6 +416,34 @@
             </div>
           </div>
         </div>
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>AI layer</h2><span class="pill" id="aiStatusPill">Checking…</span></div>
+            <p class="muted" id="aiStatusText">PENTRIX works fully offline. With an OpenAI-compatible key on the server, the planning agent, second-opinion review and written fixes turn on.</p>
+            <ul class="set-list">
+              <li><b>Planning agent</b><span>Chooses the next checks within a fixed budget</span></li>
+              <li><b>Second opinion</b><span>Demotes likely false positives, with a reason</span></li>
+              <li><b>Written fixes</b><span>Remediation and bilingual executive summary</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>API and CLI</h2></div>
+            <p class="muted">Automate scans from scripts and CI. Send the owner token in the <code>X-Pentrix-Owner-Token</code> header.</p>
+            <pre class="set-code" dir="ltr">python -m backend.cli scan https://staging.example.com \
+  --authorized --wait --fail-on high --confirmed-only</pre>
+            <div class="row-actions"><a class="btn btn-ghost btn-sm" href="/docs" target="_blank" rel="noopener">API reference</a><a class="btn btn-ghost btn-sm" href="https://github.com/Alimazen1/pentrix-ai#cicd" target="_blank" rel="noopener">GitHub Action</a></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Interface</h2></div>
+            <div class="row-actions"><button class="btn btn-ghost btn-sm" type="button" data-lang-toggle>العربية</button><button class="btn btn-ghost btn-sm" type="button" id="presenterSetBtn">Presenter mode</button></div>
+            <p class="muted small">Keyboard: <kbd>N</kbd> new scan · <kbd>/</kbd> search · <kbd>Esc</kbd> close</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Your data</h2></div>
+            <p class="muted">Scans are stored on this instance. Open any scan and use <b>Delete scan</b> to remove it with its findings and evidence.</p>
+            <div class="row-actions"><a class="btn btn-ghost btn-sm" href="/privacy" target="_blank" rel="noopener">Privacy</a><a class="btn btn-ghost btn-sm" href="/security" target="_blank" rel="noopener">Report a vulnerability</a></div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -442,6 +473,6 @@
   <div class="toast" id="toast"></div>
   <div class="skel" id="skel" hidden></div>
   <button class="btn btn-primary btn-sm present-exit" id="presentExit" type="button">Exit presenter mode</button>
-  <script src="/static/app.js?v=2.2.0"></script>
+  <script src="/static/app.js?v=2.3.0"></script>
 </body>
 </html>

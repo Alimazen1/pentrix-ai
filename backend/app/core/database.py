@@ -619,6 +619,7 @@ def get_overview(client_id: Optional[str] = None, all_scans: bool = False) -> Di
                 "id": r["id"], "target_url": r["target_url"], "status": st, "created_at": r["created_at"],
                 "findings": counts.get(r["id"], summ.get("findings_count") or 0),
                 "mode": summ.get("mode"), "autonomous": bool(summ.get("autonomous")), "risk_level": summ.get("risk_level"),
+                "risk_level_en": summ.get("risk_level_en"), "top_cvss": summ.get("top_cvss"),
             })
     return out
 
