@@ -456,10 +456,9 @@ html[dir=rtl] .scroll-progress{transform-origin:right}
 .label-row:hover .tag{transform:scale(1.08)}
 
 @media (prefers-reduced-motion:reduce){
-  .hero-canvas{display:none}
   .js-motion .rv{opacity:1;transform:none}
   .casefile.tilting{transform:none}
 }
-.hero-canvas{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%)}
-html[dir=rtl] .hero-canvas{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%);mask-image:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 42%,#000 62%)}
-@media (max-width:980px){.hero-canvas{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 55%,#000 75%);mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 55%,#000 75%)}}
+.hero-canvas{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.45) 42%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.45) 42%,#000 62%)}
+html[dir=rtl] .hero-canvas{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.45) 42%,#000 62%);mask-image:linear-gradient(270deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.45) 42%,#000 62%)}
+@media (max-width:980px){.hero-canvas{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.4) 55%,#000 75%);mask-image:linear-gradient(180deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.4) 55%,#000 75%)}}

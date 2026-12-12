@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="PENTRIX AI",
     description="AI-powered web vulnerability detection. For authorized security testing only.",
-    version="2.5.0",
+    version="2.5.1",
     lifespan=lifespan,
 )
 
@@ -36,6 +36,15 @@ app.add_middleware(
 )
 
 app.include_router(router)
+
+
+@app.middleware("http")
+async def _no_stale_html(request, call_next):
+    """HTML pages must be revalidated on every visit so a new deploy (and its ?v= asset versions) is seen at once."""
+    resp = await call_next(request)
+    if resp.headers.get("content-type", "").startswith("text/html"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 

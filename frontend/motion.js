@@ -5,8 +5,10 @@
 (function () {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
-  if (reduce) return;
-  root.classList.add("js-motion");
+  // Reduced motion (Windows "Show animations" off, iOS/macOS Reduce Motion): keep a gentle, low-intensity
+  // version of the scan field instead of showing nothing. No entrances, reveals, tilt or parallax.
+  if (!reduce) root.classList.add("js-motion");
+  root.classList.toggle("motion-gentle", !!reduce);
   const rtl = () => root.dir === "rtl";
 
   /* ---------- scroll progress ---------- */
@@ -38,7 +40,7 @@
   /* ---------- case file: tilt toward the cursor, beam while replaying ---------- */
   const cf = document.querySelector(".casefile");
   const hero = document.getElementById("hero");
-  if (cf && hero && matchMedia("(hover:hover) and (min-width:981px)").matches) {
+  if (!reduce && cf && hero && matchMedia("(hover:hover) and (min-width:981px)").matches) {
     hero.addEventListener("mousemove", (e) => {
       const r = cf.getBoundingClientRect();
       const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
@@ -81,7 +83,7 @@
   }
   layout();
   addEventListener("resize", layout);
-  hero.addEventListener("mousemove", (e) => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+  if (!reduce) hero.addEventListener("mousemove", (e) => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
   hero.addEventListener("mouseleave", () => { mouse.x = mouse.y = -999; });
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(hero);
   document.addEventListener("visibilitychange", () => { last = performance.now(); });
@@ -89,7 +91,7 @@
   function frame(now) {
     if (!visible || document.hidden) { last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    beam += dt / 5.5;                      // one sweep every ~5.5 s
+    beam += dt / (reduce ? 11 : 5.5);     // one sweep every ~5.5 s (gentle mode: ~11 s)
     if (beam > 1.15) { beam = -0.1; pts.forEach((p) => { if (p.state === 2 && Math.random() < 0.5) { p.state = 0; p.vuln = Math.random() < 0.035; } }); }
     const bx = (rtl() ? 1 - beam : beam) * W;
     ctx.clearRect(0, 0, W, H);
@@ -99,10 +101,10 @@
       const g = ctx.createLinearGradient(bx - 120, 0, bx + 4, 0);
       const flip = rtl();
       g.addColorStop(flip ? 1 : 0, "rgba(25,211,174,0)");
-      g.addColorStop(flip ? 0 : 1, "rgba(25,211,174,0.10)");
+      g.addColorStop(flip ? 0 : 1, reduce ? "rgba(25,211,174,0.08)" : "rgba(25,211,174,0.16)");
       ctx.fillStyle = g;
       ctx.fillRect(flip ? bx : bx - 120, 0, 124, H);
-      ctx.fillStyle = "rgba(25,211,174,0.35)";
+      ctx.fillStyle = reduce ? "rgba(25,211,174,0.28)" : "rgba(25,211,174,0.5)";
       ctx.fillRect(bx - 0.5, 0, 1, H);
     }
 
@@ -117,12 +119,12 @@
       if (p.state === 1 && now - p.t > 900) { p.state = 2; p.t = now; }  // confirmed by replay
       p.glow *= 0.94;
 
-      let r = 1.3, col = `rgba(11,26,46,${0.13 + p.glow * 0.45})`;
+      let r = 1.7, col = `rgba(11,26,46,${(reduce ? 0.2 : 0.26) + p.glow * 0.5})`;
       if (p.state === 1) { r = 3; col = "rgba(201,54,59,0.85)"; }
       if (p.state === 2) { r = 2.6; col = "rgba(11,143,120,0.9)"; }
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fillStyle = col; ctx.fill();
 
-      if (p.state >= 1) {   // ping ring
+      if (p.state >= 1 && !reduce) {   // ping ring (skipped in gentle mode)
         const age = (now - p.t) / 1000;
         if (age < 1.2) {
           ctx.beginPath(); ctx.arc(p.x, p.y, 3 + age * 22, 0, 6.283);
@@ -141,9 +143,16 @@
   let raf = 0;
   function start() { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-  function loop(now) { raf = 0; if (!visible || document.hidden) return; frame(now); raf = requestAnimationFrame(loop); }
+  let lastDraw = 0;
+  function loop(now) {
+    raf = 0; if (!visible || document.hidden) return;
+    if (!reduce || now - lastDraw >= 80) { lastDraw = now; frame(now); }
+    raf = requestAnimationFrame(loop);
+  }
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(hero);
   document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
+  const mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (mq && mq.addEventListener) mq.addEventListener("change", () => location.reload());
   window.__pentrixMotionRunning = () => !!raf;   // for diagnostics
   start();
 })();
