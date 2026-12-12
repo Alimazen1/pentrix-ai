@@ -1,0 +1,25 @@
+{
+  "description": "Answer key for benchmark/lab_app.py. Each entry is a weakness seeded in the 'vulnerable' profile, keyed by the PENTRIX check_id that should report it. The 'hardened' profile fixes all of them, so any finding there (outside 'environmental') is a false positive.",
+  "vulnerable": {
+    "hdr.csp": "Missing Content-Security-Policy",
+    "hdr.xfo": "Missing clickjacking protection",
+    "hdr.xcto": "Missing X-Content-Type-Options",
+    "hdr.referrer": "Missing Referrer-Policy",
+    "hdr.permissions": "Missing Permissions-Policy",
+    "disc.server": "Server version disclosed",
+    "disc.powered_by": "X-Powered-By disclosed",
+    "cookie.httponly": "Session cookie without HttpOnly",
+    "cors.credentials": "CORS reflects any origin with credentials",
+    "exposure.env": "Exposed .env with secrets",
+    "exposure.git": "Exposed .git/HEAD",
+    "exposure.sql": "Exposed SQL backup",
+    "exposure.phpinfo": "Exposed phpinfo page",
+    "exposure.api_docs": "Exposed OpenAPI document",
+    "xss.reflected": "Reflected XSS in /search?q=",
+    "sqli.error": "SQL error disclosure in /product?id="
+  },
+  "environmental": {
+    "transport.http": "The lab runs on plain HTTP on 127.0.0.1, so this is true for both profiles and is not scored.",
+    "hdr.hsts": "Not applicable over plain HTTP."
+  }
+}

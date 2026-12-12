@@ -68,6 +68,17 @@ SECURITY_HEADERS = {
     },
 }
 
+_ERROR_PAGE_RE = re.compile(
+    r"<(title|h1|h2)[^>]*>[^<]{0,80}(not\s*found|404|oops|error|does\s*not\s*exist|unavailable|forbidden)",
+    re.I,
+)
+
+
+def _looks_like_error_page(text: str) -> bool:
+    """An HTML page whose title/heading says it is an error page (a 200 that really means 404)."""
+    return bool(_ERROR_PAGE_RE.search(text[:4000]))
+
+
 SQL_PROBES = ["'", "\"", "1' OR '1'='1"]
 SQL_ERROR_PATTERNS = [
     r"sql syntax", r"mysql_fetch", r"mysqli_", r"pg_query", r"postgresql", r"ora-\d{5}",
@@ -301,6 +312,8 @@ class ScannerAgent:
                     {"type": "status_body", "status": 200, "min_len": 50})
         if self.soft404:
             return None  # catch-all site: generic 200s are meaningless
+        if _looks_like_error_page(resp.text or ""):
+            return None  # "friendly" error page served with HTTP 200 - nothing is exposed
         if len(sample) > 20 and resp.headers.get("content-type", "").startswith("text"):
             page_title = recon.get("title") or ""
             if page_title and page_title in sample and len(sample) > 1000:

@@ -25,7 +25,7 @@ from ..core.command_guard import inspect_request
 from ..core.config import DEMO_SAFE_TARGETS, LAYER_LABELS, REPORTS_DIR, TLS_VERIFY, USER_AGENT
 from ..core.config import DEMO_LAB_ENABLED, DEMO_LAB_MODE, DEMO_LAB_URL
 from ..core import ai_impact
-from ..core.net import SafeFetcher, ScopeGuard, is_internal_host
+from ..core.net import SafeFetcher, ScopeGuard, is_internal_host, is_lab_target
 from ..core.orchestrator import STAGES, run_pipeline
 from ..models.schemas import (
     FixDeployedBody, OwnershipIssue, OwnershipVerify, ScanCreated, ScanRequest, ScanStatus,
@@ -46,7 +46,7 @@ def _normalize_url(url: str) -> str:
     if not parsed.hostname:
         raise HTTPException(400, "Invalid target URL")
     host = parsed.hostname.lower()
-    if is_internal_host(host):
+    if is_internal_host(host) and not is_lab_target(url):
         raise HTTPException(
             400,
             "For safety, local/internal addresses cannot be scanned. Use an authorized public target.",
@@ -238,6 +238,50 @@ async def get_ai_impact(scan_id: str):
         out["risk"] = _risk(findings)
     except Exception as e:  # additive: never break the panel
         out["risk"] = None
+    return out
+
+
+@router.delete("/scan/{scan_id}")
+async def delete_scan(scan_id: str, request: Request):
+    """Delete a scan and its findings, logs and evidence. Allowed for the browser/CLI client that started it
+    and for the instance owner. Running scans must be stopped first."""
+    scan = db.get_scan(scan_id)
+    if not scan:
+        raise HTTPException(404, "Scan not found")
+    cid = _client_id(request)
+    if not (owner_auth.is_owner(request) or (cid and scan.get("client_id") == cid)):
+        raise HTTPException(403, "Only the client that started this scan, or the instance owner, can delete it")
+    if scan.get("status") in ("queued", "running"):
+        raise HTTPException(409, "Stop the scan before deleting it")
+    db.delete_scan(scan_id)
+    return {"ok": True, "deleted": scan_id}
+
+
+@router.get("/scan/{scan_id}/diff")
+async def get_scan_diff(scan_id: str, request: Request, against: Optional[str] = None):
+    """Compare this scan with an earlier scan of the same target: fixed, new and still-open findings.
+    Without ?against=, the previous completed scan of the same target that this client can see is used."""
+    from ..core import scan_diff
+    scan = db.get_scan(scan_id)
+    if not scan:
+        raise HTTPException(404, "Scan not found")
+    if against:
+        base = db.get_scan(against)
+        if not base:
+            raise HTTPException(404, "Baseline scan not found")
+        if base.get("target_url") != scan.get("target_url"):
+            raise HTTPException(400, "Both scans must be of the same target")
+    else:
+        visible = db.list_scans_all(limit=200) if owner_auth.is_owner(request) else \
+            db.list_scans(limit=200, client_id=_client_id(request))
+        older = [s for s in visible if s.get("target_url") == scan.get("target_url") and s.get("id") != scan_id
+                 and s.get("status") == "completed" and (s.get("created_at") or "") < (scan.get("created_at") or "")]
+        if not older:
+            raise HTTPException(404, "No earlier completed scan of this target to compare with")
+        base = max(older, key=lambda s: s.get("created_at") or "")
+    out = scan_diff.compare(db.get_findings(base["id"]), db.get_findings(scan_id))
+    out.update(scan_id=scan_id, baseline_id=base["id"], target_url=scan.get("target_url"),
+               baseline_at=base.get("created_at"), scan_at=scan.get("created_at"))
     return out
 
 

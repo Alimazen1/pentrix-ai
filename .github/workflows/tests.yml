@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test-and-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt pytest
+      - run: PYTHONPATH=. pytest -q tests
+      - name: Accuracy benchmark (seeded lab)
+        run: |
+          export PENTRIX_OWNER_TOKEN=$(openssl rand -hex 32)
+          python benchmark/lab_app.py --profile vulnerable --port 8088 &
+          python benchmark/lab_app.py --profile hardened --port 8089 &
+          PENTRIX_LAB_TARGETS=127.0.0.1:8088,127.0.0.1:8089 PYTHONPATH=. \
+            uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 &
+          sleep 5
+          python benchmark/run_benchmark.py --token "$PENTRIX_OWNER_TOKEN" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -c "import json,sys; r=json.load(open('benchmark/results.json')); sys.exit(0 if r['false_positive_count']==0 and r['recall_pct']>=90 else 1)"

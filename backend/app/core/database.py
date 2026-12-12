@@ -621,3 +621,14 @@ def get_overview(client_id: Optional[str] = None, all_scans: bool = False) -> Di
                 "mode": summ.get("mode"), "autonomous": bool(summ.get("autonomous")), "risk_level": summ.get("risk_level"),
             })
     return out
+
+
+def delete_scan(scan_id: str) -> bool:
+    """Permanently delete one scan with its findings, logs and guard records. Per-target memory and the
+    coverage ledger are aggregates across scans and are kept."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM findings WHERE scan_id = ?", (scan_id,))
+        conn.execute("DELETE FROM logs WHERE scan_id = ?", (scan_id,))
+        conn.execute("DELETE FROM guard_blocks WHERE scan_id = ?", (scan_id,))
+        cur = conn.execute("DELETE FROM scans WHERE id = ?", (scan_id,))
+        return cur.rowcount > 0

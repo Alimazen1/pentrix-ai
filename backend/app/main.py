@@ -6,7 +6,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.staticfiles import StaticFiles
 
 from .api.routes import router
@@ -55,6 +56,36 @@ async def console_app(path: str = ""):
     if page.exists():
         return FileResponse(page)
     return JSONResponse({"error": "Console not found"}, status_code=404)
+
+
+TRUST_PAGES = {"privacy", "terms", "security", "contact"}
+
+
+@app.get("/privacy")
+@app.get("/terms")
+@app.get("/security")
+@app.get("/contact")
+async def trust_page(request: Request):
+    page = request.url.path.strip("/")
+    if page in TRUST_PAGES:
+        f = FRONTEND_DIR / f"{page}.html"
+        if f.exists():
+            return FileResponse(f)
+    raise StarletteHTTPException(status_code=404)
+
+
+@app.get("/.well-known/security.txt")
+@app.get("/security.txt")
+async def security_txt(request: Request):
+    base = str(request.base_url).rstrip("/")
+    body = (
+        "Contact: https://github.com/Alimazen1/pentrix-ai/security/advisories/new\n"
+        "Expires: 2027-12-31T23:59:59Z\n"
+        "Preferred-Languages: en, ar\n"
+        f"Policy: {base}/security\n"
+        f"Canonical: {base}/.well-known/security.txt\n"
+    )
+    return PlainTextResponse(body)
 
 
 @app.get("/favicon.svg")

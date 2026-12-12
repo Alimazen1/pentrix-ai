@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security and disclosure — PENTRIX AI</title>
+  <meta name="description" content="How to report a vulnerability in PENTRIX AI and how the scanner protects targets." />
+  <meta name="theme-color" content="#07111F" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/static/site.css?v=2.2.0" />
+  <script src="/static/i18n-site.js?v=2.2.0"></script>
+  <script src="/static/i18n.js?v=2.2.0"></script>
+</head>
+<body class="site">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="PENTRIX AI home"><img src="/static/pentrix-logo.png" alt="" width="34" height="34" /><span>PENTRIX AI</span></a>
+      <div class="nav-actions">
+        <button class="btn btn-quiet" type="button" data-lang-toggle>العربية</button>
+        <a class="btn btn-solid" href="/app">Open the console</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="doc">
+    <div class="doc-wrap">
+      <article data-l="en" lang="en" dir="ltr">
+        <h1>Security and disclosure</h1>
+        <p class="updated">Last updated: 12 December 2026</p>
+        <p>A security tool should hold itself to the standard it checks others against. If you find a vulnerability in PENTRIX AI, we want to hear about it.</p>
+        <h2>How to report</h2>
+        <ul>
+          <li>Report privately through GitHub: <a href="https://github.com/Alimazen1/pentrix-ai/security/advisories/new">open a private security advisory</a>. Please do not open a public issue for security problems.</li>
+          <li>Include what you found, the steps to reproduce it, and the impact you expect.</li>
+          <li>We aim to reply within 3 working days and to agree a disclosure date with you once a fix is ready.</li>
+        </ul>
+        <h2>In scope</h2>
+        <ul>
+          <li>Bypassing the authorization, ownership or scope checks (for example, making PENTRIX scan an internal address or a domain you have not verified).</li>
+          <li>Reading or deleting another client’s scans, or extracting stored secrets.</li>
+          <li>Making PENTRIX send destructive requests or exceed its rate limits.</li>
+          <li>Injection, XSS or remote code execution in the console, API, CLI or reports.</li>
+        </ul>
+        <h2>Out of scope</h2>
+        <ul>
+          <li>Findings about websites that PENTRIX scanned. Report those to the site’s owner.</li>
+          <li>Denial-of-service and volume testing against pentrix.dev.</li>
+          <li>Missing headers on pages with no sensitive content, without a demonstrated impact.</li>
+        </ul>
+        <h2>Safe harbour</h2>
+        <p>We will not take action against good-faith research that follows this page, avoids privacy violations and service disruption, and gives us reasonable time to fix the issue before disclosure.</p>
+        <p class="note">This policy is also published in machine-readable form at <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+      </article>
+      <article data-l="ar" lang="ar" dir="rtl" data-no-i18n>
+        <h1>الأمان والإبلاغ عن الثغرات</h1>
+        <p class="updated">آخر تحديث: 12 ديسمبر 2026</p>
+        <p>على أداة الأمان أن تلتزم بالمعيار نفسه الذي تفحص به الآخرين. إذا وجدت ثغرة في PENTRIX AI فنحن نريد أن نعرف.</p>
+        <h2>طريقة الإبلاغ</h2>
+        <ul>
+          <li>أبلغ بشكل خاص عبر GitHub: <a href="https://github.com/Alimazen1/pentrix-ai/security/advisories/new">افتح تقريراً أمنياً خاصاً</a>. يُرجى عدم فتح بلاغ عام لمشكلات الأمان.</li>
+          <li>اذكر ما وجدته، وخطوات إعادة إنتاجه، والأثر المتوقع.</li>
+          <li>نسعى للرد خلال 3 أيام عمل، والاتفاق معك على موعد الإفصاح بعد جاهزية الإصلاح.</li>
+        </ul>
+        <h2>ضمن النطاق</h2>
+        <ul>
+          <li>تجاوز التحقق من التصريح أو الملكية أو النطاق (مثل جعل PENTRIX يفحص عنواناً داخلياً أو نطاقاً لم توثّقه).</li>
+          <li>قراءة فحوص جهاز آخر أو حذفها، أو استخراج أسرار مخزّنة.</li>
+          <li>جعل PENTRIX يرسل طلبات تدميرية أو يتجاوز حدود المعدّل.</li>
+          <li>الحقن أو XSS أو تنفيذ الأوامر عن بُعد في لوحة التحكم أو API أو سطر الأوامر أو التقارير.</li>
+        </ul>
+        <h2>خارج النطاق</h2>
+        <ul>
+          <li>نتائج تخص مواقع فحصها PENTRIX. أبلغ أصحاب تلك المواقع بها.</li>
+          <li>اختبارات حجب الخدمة والضغط على pentrix.dev.</li>
+          <li>ترويسات مفقودة في صفحات لا تحوي محتوى حساساً، دون أثر مُثبَت.</li>
+        </ul>
+        <h2>الحماية القانونية</h2>
+        <p>لن نتخذ أي إجراء ضد بحث بحسن نية يتبع هذه الصفحة، ويتجنب انتهاك الخصوصية وتعطيل الخدمة، ويمنحنا وقتاً معقولاً للإصلاح قبل الإفصاح.</p>
+        <p class="note">هذه السياسة منشورة أيضاً بصيغة آلية على <a href="/.well-known/security.txt" dir="ltr">/.well-known/security.txt</a>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/"><img src="/static/pentrix-logo.png" alt="" width="28" height="28" /><span>PENTRIX AI</span></a>
+        <p>Web vulnerability scanning with proof, for authorized testing only.</p>
+      </div>
+      <nav class="foot-col" aria-label="Product">
+        <h3>Product</h3>
+        <a href="/app">Console</a>
+        <a href="/docs">API reference</a>
+        <a href="/#benchmark">Benchmark</a>
+        <a href="https://github.com/Alimazen1/pentrix-ai">Source code</a>
+      </nav>
+      <nav class="foot-col" aria-label="Trust">
+        <h3>Trust</h3>
+        <a href="/security">Security and disclosure</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms of use</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="foot-col">
+        <h3>Language</h3>
+        <button class="btn btn-quiet" type="button" data-lang-toggle>العربية</button>
+      </div>
+    </div>
+  </footer>
+  <script src="/static/site.js?v=2.2.0"></script>
+</body>
+</html>

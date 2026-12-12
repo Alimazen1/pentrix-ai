@@ -1,0 +1,72 @@
+name: PENTRIX AI scan
+description: Run an authorized PENTRIX AI scan of your deployed app and fail the build on serious findings.
+author: PENTRIX AI
+branding:
+  icon: shield
+  color: blue
+inputs:
+  target:
+    description: URL of the app to scan. You must own it or be authorized to test it.
+    required: true
+  api:
+    description: Your PENTRIX instance
+    default: https://pentrix.dev
+  mode:
+    description: light, deep or aggressive (deep/aggressive need owner mode or a DNS-verified domain)
+    default: light
+  fail-on:
+    description: Fail the job if a finding is at or above this severity (info, low, medium, high, critical). Empty = never fail.
+    default: high
+  confirmed-only:
+    description: Count only findings confirmed by live replay
+    default: "true"
+  owner-token:
+    description: PENTRIX owner token (store it as a secret). Optional for DNS-verified domains.
+    required: false
+  report:
+    description: Report file to save as a build artifact (pdf, html, md or json)
+    default: pdf
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet "httpx>=0.27"
+    - id: scan
+      shell: bash
+      env:
+        PENTRIX_API: ${{ inputs.api }}
+        PENTRIX_OWNER_TOKEN: ${{ inputs.owner-token }}
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        args=(scan "${{ inputs.target }}" --authorized --wait --mode "${{ inputs.mode }}" --json)
+        [ -n "${{ inputs.fail-on }}" ] && args+=(--fail-on "${{ inputs.fail-on }}")
+        [ "${{ inputs.confirmed-only }}" = "true" ] && args+=(--confirmed-only)
+        [ -n "$PENTRIX_OWNER_TOKEN" ] && args+=(--owner-token "$PENTRIX_OWNER_TOKEN")
+        set +e
+        python -m backend.cli "${args[@]}" | tee "$RUNNER_TEMP/pentrix.json"
+        code=${PIPESTATUS[0]}
+        set -e
+        id=$(python -c "import json,sys;print(json.load(open(sys.argv[1])).get('id',''))" "$RUNNER_TEMP/pentrix.json" 2>/dev/null || true)
+        echo "scan-id=$id" >> "$GITHUB_OUTPUT"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+    - if: always() && steps.scan.outputs.scan-id != ''
+      shell: bash
+      env:
+        PENTRIX_API: ${{ inputs.api }}
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        python -m backend.cli report "${{ steps.scan.outputs.scan-id }}" --format "${{ inputs.report }}" \
+          --out "$GITHUB_WORKSPACE/pentrix-report.${{ inputs.report }}" || true
+        echo "### PENTRIX AI scan" >> "$GITHUB_STEP_SUMMARY"
+        echo "Scan \`${{ steps.scan.outputs.scan-id }}\` of ${{ inputs.target }} — report attached as an artifact." >> "$GITHUB_STEP_SUMMARY"
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pentrix-report
+        path: pentrix-report.*
+        if-no-files-found: ignore
+    - shell: bash
+      run: exit ${{ steps.scan.outputs.code || 0 }}

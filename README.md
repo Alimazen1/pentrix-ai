@@ -17,6 +17,35 @@ AI-powered web vulnerability detection for **authorized** security assessments.
 - Bilingual (English / Arabic) web console and PDF reports
 - Ownership verification, kill switch, safe command checker, HTTP API and a CLI client
 
+## Accuracy benchmark
+
+The repository includes a seeded lab with an answer key ([benchmark/](benchmark/README.md)): a shop with 16 planted
+weaknesses and a hardened twin with decoys that must produce no findings.
+
+| Light mode, rule-based engine, no API key | Result |
+|---|---|
+| Planted weaknesses found | 16 / 16 |
+| False positives on the hardened twin | 0 |
+| True findings confirmed by live replay | 100% |
+| Scan time | ≈14 s |
+
+The tests workflow re-runs this benchmark on every push and fails if a false positive appears.
+
+## CI/CD
+
+```yaml
+- uses: Alimazen1/pentrix-ai@main
+  with:
+    target: https://staging.example.com   # an app you own or are authorized to test
+    fail-on: high
+    confirmed-only: "true"
+    owner-token: ${{ secrets.PENTRIX_OWNER_TOKEN }}
+```
+
+Or with the CLI in any pipeline: `python -m backend.cli scan URL --authorized --wait --fail-on high --confirmed-only`
+(exit code 4 when the gate fails). Compare two scans with `python -m backend.cli diff SCAN_ID`
+or `GET /api/scan/{id}/diff`. See [docs/github-action.example.yml](docs/github-action.example.yml).
+
 ## Repository layout
 
 ```
@@ -32,6 +61,9 @@ AI-powered web vulnerability detection for **authorized** security assessments.
 │   ├── cli/                 # PENTRIX CLI client
 │   └── requirements.txt
 ├── frontend/                # static landing page + console (HTML/CSS/JS, no build step)
+├── benchmark/               # seeded accuracy lab, answer key and scoring runner
+├── tests/                   # safety regression tests (pytest)
+├── action.yml               # GitHub Action
 ├── docs/ETHICS.md           # acceptable use
 ├── deploy/                  # sanitized systemd unit and Caddyfile examples
 ├── .env.example             # environment variables (placeholders only)
@@ -85,7 +117,8 @@ All settings come from environment variables (see `.env.example`). Never commit 
 | `PENTRIX_LLM_FALLBACK_MODEL` | Fallback model if the primary model fails. |
 | `PENTRIX_AI_VERIFY_MAX`, `PENTRIX_AI_REMEDIATION_MAX` | Max finding groups sent to the LLM per scan. |
 | `PENTRIX_LLM_RETRIES`, `PENTRIX_LLM_BACKOFF` | LLM retry count and backoff. |
-| `PENTRIX_DEMO_LAB_URL` | Optional owner-only demo lab preset URL. |
+| `PENTRIX_DEMO_LAB_URL` | Optional owner-only demo lab preset URL (its exact host:port becomes scannable). |
+| `PENTRIX_LAB_TARGETS` | Extra local labs that may be scanned, as exact `host:port` pairs (e.g. `127.0.0.1:8089`). The only exception to the internal-address guard; owner mode still required. |
 
 Many scan-tuning options (`PENTRIX_NUCLEI_*`, `PENTRIX_KATANA_*`, `PENTRIX_NMAP_*`, ...) have safe defaults in `backend/app/core/config.py`.
 
@@ -99,6 +132,13 @@ summaries, and every scan still completes.
 
 Production runs the same app under systemd behind Caddy (HTTPS reverse proxy). See [deploy/README.md](deploy/README.md).
 
+## Tests
+
+```bash
+pip install pytest && PYTHONPATH=. pytest -q tests
+```
+
 ## Safety
 
-Findings are indicators that need human review. See [docs/ETHICS.md](docs/ETHICS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Vulnerabilities in PENTRIX itself: report privately via [GitHub security advisories](https://github.com/Alimazen1/pentrix-ai/security/advisories/new)
+(policy at `/security` and `/.well-known/security.txt`). Findings are indicators that need human review. See [docs/ETHICS.md](docs/ETHICS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

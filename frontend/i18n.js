@@ -398,6 +398,7 @@
   };
   /* ---- dynamic-string layer (i18n-dyn.js, optional): exact dict + regex patterns ---- */
   const EX = window.PX_I18N_EXTRA || {};
+  if (EX.html) Object.assign(HTML_AR, EX.html);
   if (EX.dict) for (const k in EX.dict) if (!Object.prototype.hasOwnProperty.call(AR, k)) AR[k] = EX.dict[k];
   const PATS = EX.pats || [], pcache = new Map(), hasOwn = Object.prototype.hasOwnProperty;
   function L(key) {

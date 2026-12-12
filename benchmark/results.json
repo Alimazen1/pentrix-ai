@@ -1,0 +1,38 @@
+{
+  "seeded": 16,
+  "true_positives": [
+    "cookie.httponly",
+    "cors.credentials",
+    "disc.powered_by",
+    "disc.server",
+    "exposure.api_docs",
+    "exposure.env",
+    "exposure.git",
+    "exposure.phpinfo",
+    "exposure.sql",
+    "hdr.csp",
+    "hdr.permissions",
+    "hdr.referrer",
+    "hdr.xcto",
+    "hdr.xfo",
+    "sqli.error",
+    "xss.reflected"
+  ],
+  "missed": [],
+  "false_positives_vulnerable_lab": [],
+  "false_positives_hardened_lab": [],
+  "recall_pct": 100.0,
+  "precision_pct": 100.0,
+  "false_positive_count": 0,
+  "live_confirmed_pct": 100.0,
+  "seconds_vulnerable": 14.1,
+  "seconds_hardened": 22.1,
+  "requests_vulnerable": null,
+  "mode": "light",
+  "autonomous": false,
+  "scan_ids": [
+    "7cd010a6a651",
+    "aa8e92652c95"
+  ],
+  "run_at": "2026-12-12T19:44:19Z"
+}
