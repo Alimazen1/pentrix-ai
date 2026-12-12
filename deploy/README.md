@@ -23,3 +23,21 @@ The app listens on `127.0.0.1:8000` only; Caddy terminates HTTPS and proxies to 
 ## Caddy (`deploy/Caddyfile.example`)
 
 Point your domain's DNS to the server, put the file at `/etc/caddy/Caddyfile`, then `sudo systemctl reload caddy`.
+
+
+## Live demo labs
+
+The landing page section "Watch a real scan" and the full-screen `/stage` view scan two local labs:
+the vulnerable shop on `127.0.0.1:8088` and its hardened twin on `127.0.0.1:8089`.
+
+```bash
+sudo cp deploy/pentrix-lab@.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now pentrix-lab@vulnerable:8088 pentrix-lab@hardened:8089
+```
+
+The public live demo can only ever scan these two configured URLs (`PENTRIX_DEMO_LAB_URL`,
+`PENTRIX_DEMO_LAB_FIXED_URL`); the target is never taken from the request. Visitors who press the button
+while a demo scan is running join that scan. Turn the feature off with `PENTRIX_LIVE_DEMO=0`; tune the
+per-IP cooldown with `PENTRIX_LIVE_DEMO_COOLDOWN` (seconds, default 20). If the labs are not running,
+the landing section stays hidden.

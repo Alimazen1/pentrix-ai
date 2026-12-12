@@ -74,6 +74,14 @@ async def trust_page(request: Request):
     raise StarletteHTTPException(status_code=404)
 
 
+@app.get("/stage")
+async def stage_page():
+    f = FRONTEND_DIR / "stage.html"
+    if f.exists():
+        return FileResponse(f)
+    raise StarletteHTTPException(status_code=404)
+
+
 @app.get("/.well-known/security.txt")
 @app.get("/security.txt")
 async def security_txt(request: Request):
