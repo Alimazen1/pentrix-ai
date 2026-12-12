@@ -21,7 +21,7 @@ import httpx
 
 from .cancel import ScanStopped, check as cancel_check
 from .command_guard import CommandGuard
-from .config import MAX_REDIRECTS, RATE_LIMIT_DELAY, SCAN_TIMEOUT, USER_AGENT
+from .config import LAB_TARGETS, MAX_REDIRECTS, RATE_LIMIT_DELAY, SCAN_TIMEOUT, USER_AGENT, _netloc_key
 
 LogFn = Callable[[str, str], None]
 
@@ -62,6 +62,14 @@ def is_internal_host(host: str) -> bool:
     return not _ip_is_public(host)
 
 
+def is_lab_target(url: str) -> bool:
+    """True only for an explicitly configured local lab (exact host:port, see config.LAB_TARGETS)."""
+    try:
+        return bool(LAB_TARGETS) and _netloc_key(url) in LAB_TARGETS
+    except ValueError:
+        return False
+
+
 def _strip_www(host: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
@@ -71,7 +79,8 @@ class ScopeGuard:
         host = (urlparse(target_url).hostname or "").lower()
         if not host:
             raise ScopeError("Invalid target URL")
-        if is_internal_host(host):
+        self.lab_netloc = _netloc_key(target_url) if is_lab_target(target_url) else None
+        if is_internal_host(host) and not self.lab_netloc:
             raise ScopeError("Local/internal addresses cannot be scanned")
         self.host = host
         self.allowed: Set[str] = {host, _strip_www(host), "www." + _strip_www(host)}
@@ -105,6 +114,8 @@ class ScopeGuard:
         if p.scheme not in ("http", "https"):
             raise ScopeError(f"Scheme not allowed: {p.scheme!r}")
         host = (p.hostname or "").lower()
+        if self.lab_netloc and _netloc_key(url) == self.lab_netloc:
+            return  # the configured lab itself (port-exact); nothing else on that host is reachable
         if is_internal_host(host):
             raise ScopeError(f"Internal host refused: {host}")
         if host not in self.allowed:

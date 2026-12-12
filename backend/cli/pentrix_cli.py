@@ -387,7 +387,55 @@ def _wait_and_summarize(c: Client, scan_id: str, args: argparse.Namespace) -> in
             print(f"error:     {s.get('error')}")
         print(f"\nreport:    pentrix report {scan_id} --format pdf --out report.pdf")
 
-    return 0 if s.get("status") == "completed" else 1
+    if s.get("status") != "completed":
+        return 1
+    return _gate(s, getattr(args, "fail_on", None), getattr(args, "confirmed_only", False))
+
+
+SEV_RANK = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
+
+
+def _gate(s: Dict[str, Any], fail_on: Optional[str], confirmed_only: bool) -> int:
+    """CI gate: exit 4 when any finding is at or above --fail-on severity."""
+    if not fail_on:
+        return 0
+    limit = SEV_RANK[fail_on]
+    hits = []
+    for f in s.get("findings") or []:
+        if SEV_RANK.get((f.get("severity") or "info").lower(), 0) < limit:
+            continue
+        if confirmed_only and not (f.get("verified") in (True, 1) or str(f.get("verdict") or "").upper() == "CONFIRMED"):
+            continue
+        hits.append(f)
+    if hits:
+        eprint(f"\nFAIL: {len(hits)} finding(s) at or above '{fail_on}'" + (" (confirmed only)" if confirmed_only else "") + ":")
+        for f in hits[:20]:
+            eprint(f"  - [{(f.get('severity') or '').upper()}] {f.get('title')}  {f.get('url') or ''}")
+        return 4
+    print(f"\ngate passed: no findings at or above '{fail_on}'")
+    return 0
+
+
+def cmd_diff(c: Client, args: argparse.Namespace) -> int:
+    path = f"/api/scan/{args.scan_id}/diff" + (f"?against={args.against}" if args.against else "")
+    try:
+        d = c.request("GET", path)
+    except ApiError as ex:
+        die(f"diff failed: {ex.detail}", 1 if ex.status in (400, 404) else 2)
+    if args.json:
+        _print_json(d)
+        return 0
+    n = d.get("counts") or {}
+    print(f"target:    {d.get('target_url')}")
+    print(f"baseline:  {d.get('baseline_id')}  ->  scan: {d.get('scan_id')}")
+    print(f"fixed: {n.get('fixed', 0)}   new: {n.get('new', 0)}   still open: {n.get('still_open', 0)}")
+    for label, key in (("Fixed", "fixed"), ("New", "new"), ("Still open", "still_open")):
+        items = d.get(key) or []
+        if items:
+            print(f"\n{label}:")
+            for f in items:
+                print(f"  [{(f.get('severity') or '').upper():8}] {f.get('title')}")
+    return 0
 
 
 def cmd_status(c: Client, args: argparse.Namespace) -> int:
@@ -567,7 +615,16 @@ def build_parser() -> argparse.ArgumentParser:
                     help="Extra form field name=value (repeatable)")
     sp.add_argument("--wait", action="store_true", help="Poll until the scan finishes")
     sp.add_argument("--poll", type=float, default=2.0, help="Poll interval seconds with --wait")
+    sp.add_argument("--fail-on", choices=list(SEV_RANK), default=None,
+                    help="CI gate (needs --wait): exit 4 if any finding is at or above this severity")
+    sp.add_argument("--confirmed-only", action="store_true",
+                    help="With --fail-on: count only findings confirmed by live replay")
     sp.set_defaults(func=cmd_scan)
+
+    sp = sub.add_parser("diff", help="Compare a scan with an earlier scan of the same target", parents=[shared])
+    sp.add_argument("scan_id")
+    sp.add_argument("--against", help="baseline scan id (default: previous completed scan of the target)")
+    sp.set_defaults(func=cmd_diff)
 
     sp = sub.add_parser("status", help="Show scan status / summary", parents=[shared])
     sp.add_argument("scan_id")

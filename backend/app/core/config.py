@@ -254,6 +254,25 @@ DEMO_LAB_ENABLED = os.getenv("PENTRIX_DEMO_LAB_ENABLED", "1") == "1"
 DEMO_LAB_URL = os.getenv("PENTRIX_DEMO_LAB_URL", "http://127.0.0.1:8088/").strip()
 DEMO_LAB_MODE = os.getenv("PENTRIX_DEMO_LAB_MODE", "light").strip().lower()
 
+
+def _netloc_key(url: str) -> str:
+    from urllib.parse import urlparse
+    p = urlparse(url if "://" in url else "http://" + url)
+    if not p.hostname:
+        return ""
+    port = p.port or (443 if p.scheme == "https" else 80)
+    return f"{p.hostname.lower()}:{port}"
+
+
+# Exact host:port pairs of local labs that may be scanned even though they are loopback/private.
+# This is the ONLY exception to the internal-address guard, and it is port-exact (127.0.0.1:8088 does not
+# open 127.0.0.1:22). Lab hosts are never treated as demo targets, so the normal ownership gate still applies
+# (in practice: owner mode only). External engines (nmap, sqlmap, discovery) keep refusing internal hosts.
+LAB_TARGETS = {k for k in (_netloc_key(x.strip()) for x in os.getenv("PENTRIX_LAB_TARGETS", "").split(",") if x.strip()) if k}
+if DEMO_LAB_ENABLED and DEMO_LAB_URL:
+    LAB_TARGETS.add(_netloc_key(DEMO_LAB_URL))
+LAB_TARGETS.discard("")
+
 # ---------------------------------------------------------------- Phase 3: autonomous AI agent (plans the SCAN stage)
 # Toggle on top of a base mode (light/deep/aggressive). Read-only actions only; never widens the base mode.
 AGENT_ENABLED = os.getenv("PENTRIX_AGENT_ENABLED", "1") == "1"
