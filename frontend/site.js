@@ -76,7 +76,8 @@
   function fillStatic(c) {
     $("cfSev").className = "cf-sev sev-" + c.sev;
     $("cfSev").textContent = tr(c.sevLabel);
-    $("cfTitle").textContent = tr(c.title);
+    // keep file names like ".env" left-to-right inside Arabic text
+    $("cfTitle").textContent = tr(c.title).replace(/(^|\s)(\.[\w.\/-]+)/g, "$1\u2066$2\u2069");
     $("cfCvss").textContent = "CVSS " + c.cvss;
     $("cfTarget").textContent = c.target;
     $("cfCwe").textContent = c.cwe;
@@ -126,6 +127,7 @@
       const d = (e.key === "ArrowRight") !== rtl ? 1 : -1;
       const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click();
     }));
+    fillStatic(CASES[0]);
     if (!reduce) { cf.classList.add("play"); onView(cf, () => play(0), 0.35); }
     document.addEventListener("pentrix:lang", () => fillStatic(CASES[current]));
   }
