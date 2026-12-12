@@ -163,6 +163,31 @@
     "Scan deleted": "حُذف الفحص",
     "No earlier completed scan of this target to compare with": "لا يوجد فحص مكتمل سابق لهذا الهدف للمقارنة معه",
     "Stop the scan before deleting it": "أوقف الفحص قبل حذفه",
+    "Example findings": "أمثلة على ثغرات", "Replay": "أعد التشغيل", "Highlight a mode": "أبرز وضعاً",
+    "Database error disclosure via parameter: id": "كشف أخطاء قاعدة البيانات عبر المعامل: id",
+    "CORS misconfiguration": "خطأ في إعداد CORS",
+    "Use parameterized queries and never show database errors to users.": "استخدم الاستعلامات المُعاملة ولا تعرض أخطاء قاعدة البيانات للمستخدمين أبداً.",
+    "Allow only explicitly trusted origins and never combine a reflected origin with credentials.": "اسمح فقط بالمصادر الموثوقة صراحةً، ولا تجمع أبداً بين عكس المصدر وبيانات الاعتماد.",
+    "Risk": "الخطورة", "Showing results of": "عرض نتائج", "Open session": "افتح الجلسة", "Choose a scan": "اختر فحصاً",
+    "No completed scans yet.": "لا توجد فحوص مكتملة بعد.", "Start a scan": "ابدأ فحصاً",
+    "AI layer": "طبقة الذكاء الاصطناعي", "Checking…": "جارٍ التحقق…", "AI on": "مفعّل", "Offline mode": "وضع دون اتصال",
+    "PENTRIX works fully offline. With an OpenAI-compatible key on the server, the planning agent, second-opinion review and written fixes turn on.":
+      "يعمل PENTRIX دون اتصال بالكامل. ومع مفتاح متوافق مع OpenAI على الخادم تعمل ميزات وكيل التخطيط والرأي الثاني وكتابة الإصلاحات.",
+    "An AI provider key is configured on this server. Turn on the Autonomous AI agent in New Scan to let it plan the scan.":
+      "مفتاح مزوّد الذكاء الاصطناعي مضبوط على هذا الخادم. فعّل «وكيل الذكاء الاصطناعي الذاتي» في صفحة الفحص الجديد ليخطّط للفحص.",
+    "No AI key is configured on this server, so scans use the rule-based engine and template summaries. Everything still works offline.":
+      "لا يوجد مفتاح ذكاء اصطناعي على هذا الخادم، لذا تستخدم الفحوص المحرك القائم على القواعد والملخّصات الجاهزة. وكل شيء يعمل دون اتصال.",
+    "Planning agent": "وكيل التخطيط", "Chooses the next checks within a fixed budget": "يختار الفحوص التالية ضمن ميزانية ثابتة",
+    "Second opinion": "رأي ثانٍ", "Demotes likely false positives, with a reason": "يخفّض الإنذارات الكاذبة المحتملة مع ذكر السبب",
+    "Written fixes": "إصلاحات مكتوبة", "Remediation and bilingual executive summary": "خطوات الإصلاح وملخّص تنفيذي بلغتين",
+    "API and CLI": "واجهة API وسطر الأوامر",
+    "Automate scans from scripts and CI. Send the owner token in the": "أتمت الفحوص من السكربتات وأنظمة CI. أرسل رمز المالك في الترويسة",
+    "header.": ".",
+    "Interface": "الواجهة", "Presenter mode": "وضع العرض", "Your data": "بياناتك",
+    "Scans are stored on this instance. Open any scan and use": "تُحفظ الفحوص على هذه النسخة. افتح أي فحص واستخدم",
+    "to remove it with its findings and evidence.": "لحذفه مع ثغراته وأدلته.",
+    "Report a vulnerability": "أبلغ عن ثغرة", "GitHub Action": "إجراء GitHub",
+    "Keyboard:": "لوحة المفاتيح:", "new scan ·": "فحص جديد ·", "search ·": "بحث ·", "close": "إغلاق",
   });
   for (const k in D) X.dict[k] = D[k];
 
