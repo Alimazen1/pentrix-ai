@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/static/site.css?v=2.5.1" />
-  <script src="/static/i18n-dyn.js?v=2.5.1"></script>
-  <script src="/static/i18n-site.js?v=2.5.1"></script>
-  <script src="/static/i18n.js?v=2.5.1"></script>
+  <link rel="stylesheet" href="/static/site.css?v=2.6.0" />
+  <script src="/static/i18n-dyn.js?v=2.6.0"></script>
+  <script src="/static/i18n-site.js?v=2.6.0"></script>
+  <script src="/static/i18n.js?v=2.6.0"></script>
 </head>
 <body class="site">
   <a class="skip" href="#main">Skip to content</a>
@@ -49,6 +49,7 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>Every finding comes with proof.</h1>
+          <p class="rotor" id="rotor"><span class="rotor-static">Detects. Proves. Explains. Fixes.</span><span class="rotor-live" id="rotorLive" aria-hidden="true" data-no-i18n hidden><span class="rot-lead" dir="ltr">PENTRIX AI</span> <span class="rot-word" id="rotWord"></span><span class="rot-caret"></span><span class="rot-tail" id="rotTail"></span></span></p>
           <p class="lede">PENTRIX AI scans web applications you are authorized to test, then replays each finding against the live target. You get what is confirmed, what is not, the evidence, and how to fix it — in Arabic and English.</p>
           <div class="hero-cta">
             <a class="btn btn-solid btn-lg" href="/app">Open the console</a>
@@ -97,6 +98,31 @@
             <span class="cf-hash" dir="ltr" id="cfHash">sha256 4e1c…a90b</span>
           </div>
           <figcaption>Example case file from the benchmark lab. Secrets are masked in every report.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+
+    <div class="ticker" aria-hidden="true" data-no-i18n dir="ltr"><div class="tk-wrap"><div class="tk-track"><div class="tk-set"><span class="tk-i r"><i></i>SQL injection</span><span class="tk-i t"><i></i>Reflected XSS</span><span class="tk-i t"><i></i>CORS misconfiguration</span><span class="tk-i r"><i></i>Exposed .env</span><span class="tk-i t"><i></i>Exposed .git</span><span class="tk-i t"><i></i>SQL dump backup</span><span class="tk-i r"><i></i>phpinfo exposure</span><span class="tk-i t"><i></i>Missing CSP</span><span class="tk-i t"><i></i>Clickjacking</span><span class="tk-i r"><i></i>Cookie flags</span><span class="tk-i t"><i></i>HTTP without HTTPS</span><span class="tk-i t"><i></i>Server header disclosure</span></div><div class="tk-set"><span class="tk-i r"><i></i>SQL injection</span><span class="tk-i t"><i></i>Reflected XSS</span><span class="tk-i t"><i></i>CORS misconfiguration</span><span class="tk-i r"><i></i>Exposed .env</span><span class="tk-i t"><i></i>Exposed .git</span><span class="tk-i t"><i></i>SQL dump backup</span><span class="tk-i r"><i></i>phpinfo exposure</span><span class="tk-i t"><i></i>Missing CSP</span><span class="tk-i t"><i></i>Clickjacking</span><span class="tk-i r"><i></i>Cookie flags</span><span class="tk-i t"><i></i>HTTP without HTTPS</span><span class="tk-i t"><i></i>Server header disclosure</span></div></div></div></div>
+
+    <!-- TERMINAL -->
+    <section class="band band-ink term-band" id="terminal">
+      <div class="wrap">
+        <figure class="term" id="term">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span dir="ltr">pentrix — scan</span></div>
+          <div class="term-body" id="termBody" dir="ltr" data-no-i18n>
+<div class="tl"><span class="pr">$</span> pentrix scan https://northwind.test --authorized --wait</div>
+<div class="tl"><span class="ok">✓</span> <span class="dim">[1/9]</span> Target        <span class="dim">scope locked, ownership checked</span></div>
+<div class="tl"><span class="ok">✓</span> <span class="dim">[3/9]</span> Scan          <span class="dim">built-in checks and engines</span></div>
+<div class="tl"><span class="wa">…</span> <span class="dim">[7/9]</span> Verification  <span class="dim">replaying findings on the live target</span></div>
+<div class="tl">  <span class="ok">✓ CONFIRMED</span>  <span class="rd">critical</span>  Exposed .env environment file</div>
+<div class="tl dim">      GET /.env → 200 text/plain</div>
+<div class="tl dim">      DB_PASSWORD=••••••••</div>
+<div class="tl">  <span class="ok">✓ CONFIRMED</span>  <span class="am">high</span>      CORS misconfiguration</div>
+<div class="tl dim">      Access-Control-Allow-Credentials: true</div>
+<div class="tl"><span class="ok">✓</span> <span class="dim">[9/9]</span> Report        <span class="dim">AR + EN · PDF · JSON · Markdown</span></div>
+          </div>
+          <figcaption>Illustration of a scan in the terminal. The findings and evidence shown come from the benchmark lab.</figcaption>
         </figure>
       </div>
     </section>
@@ -163,6 +189,14 @@
           <h2>How a finding earns its label</h2>
           <p>Most scanners stop at “this might be vulnerable.” PENTRIX keeps going until it can show you. Every scan runs the same nine stages, and three of them are gates a finding has to pass.</p>
         </div>
+        <figure class="flow" aria-hidden="true"><svg viewBox="0 0 640 96" preserveAspectRatio="xMidYMid meet" fill="none">
+          <rect x="6" y="14" width="76" height="68" rx="12" class="fl-node"/><circle cx="44" cy="48" r="16" class="fl-ring"/><circle cx="44" cy="48" r="5" class="fl-dot"/>
+          <rect x="558" y="14" width="76" height="68" rx="12" class="fl-node"/><path d="M576 34H616M576 48H616M576 62H616" class="fl-bars"/>
+          <path d="M96 36H544" class="fl-line fl-req"/><path d="M544 60H96" class="fl-line fl-res"/>
+          <circle r="4.5" class="pk pk-req"><animateMotion dur="3.6s" repeatCount="indefinite" path="M96 36H544" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
+          <circle r="4.5" class="pk pk-res"><animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M544 60H96" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
+          <g class="fl-ok"><circle cx="320" cy="48" r="15"/><path d="M312 48L318 54L329 42"/></g>
+        </svg></figure>
         <ol class="track" id="track">
           <li><span>1</span>Target<small>scope locked, ownership checked</small></li>
           <li><span>2</span>Audit<small>headers, TLS, tech stack</small></li>
@@ -190,16 +224,19 @@
         </div>
         <div class="ai-rows">
           <article class="ai-row">
+            <div class="viz viz-radar" aria-hidden="true"><svg viewBox="0 0 80 80" width="64" height="64" fill="none"><circle cx="40" cy="40" r="34" class="vr"/><circle cx="40" cy="40" r="23" class="vr"/><circle cx="40" cy="40" r="12" class="vr"/><path d="M40 6V74M6 40H74" class="vr vr-x"/><g class="sweep"><path d="M40 40L40 6A34 34 0 0 1 70 23Z" class="vsw"/></g><circle cx="58" cy="26" r="2.6" class="blip b1"/><circle cx="26" cy="52" r="2.6" class="blip b2"/><circle cx="50" cy="58" r="2.6" class="blip b3"/></svg></div>
             <h3>Plans the scan</h3>
             <p>An autonomous agent reads what recon found and chooses which checks, paths and parameters to try next, within a fixed request budget and a closed list of read-only actions.</p>
             <p class="ai-off" data-i18n-html="s_off1"><b>Without a key:</b> every enabled check runs in the order per-target memory suggests.</p>
           </article>
           <article class="ai-row">
+            <div class="viz viz-shield" aria-hidden="true"><svg viewBox="0 0 80 80" width="64" height="64" fill="none"><path class="sh-body" pathLength="100" d="M40 8L14 18V38C14 55 25 68 40 73C55 68 66 55 66 38V18Z"/><path class="sh-check" pathLength="100" d="M28 40L37 49L53 31"/></svg></div>
             <h3>Gives a second opinion</h3>
             <p>Each important finding is reviewed with its redacted evidence. Likely false positives are demoted and the reason is written into the case file, so the report shows what is worth fixing first.</p>
             <p class="ai-off" data-i18n-html="s_off2"><b>Without a key:</b> live replay alone decides Confirmed or Unverified.</p>
           </article>
           <article class="ai-row">
+            <div class="viz viz-fix" aria-hidden="true"><svg viewBox="0 0 80 80" width="64" height="64" fill="none"><rect x="8" y="12" width="64" height="56" rx="8" class="fx-frame"/><rect x="18" y="24" width="34" height="5" rx="2.5" class="fx-old"/><rect x="18" y="36" width="44" height="5" rx="2.5" class="fx-dim"/><rect x="18" y="48" width="30" height="5" rx="2.5" class="fx-new"/><rect x="18" y="24" width="0" height="5" rx="2.5" class="fx-add"/></svg></div>
             <h3>Writes the fix</h3>
             <p>For every confirmed issue, developer-ready remediation for the detected stack, plus an executive summary in Arabic and English that a manager can read.</p>
             <p class="ai-off" data-i18n-html="s_off3"><b>Without a key:</b> curated fix snippets and template summaries.</p>
@@ -261,10 +298,11 @@
           <a class="text-link" href="https://github.com/Alimazen1/pentrix-ai/tree/main/benchmark">Read the method and run it</a>
         </div>
         <div class="bench-card">
+          <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120" width="88" height="88" fill="none"><circle cx="60" cy="60" r="50" class="rg-bg"/><circle cx="60" cy="60" r="50" pathLength="100" class="rg-fg"/><path d="M42 61L56 75L80 47" class="rg-ck"/></svg></div>
           <table class="bench">
             <caption>Light mode, rule-based engine, no API key</caption>
             <tbody>
-              <tr><th scope="row">Planted weaknesses found</th><td><b>16 / 16</b></td></tr>
+              <tr><th scope="row">Planted weaknesses found</th><td><b data-count="16" data-suffix=" / 16">16 / 16</b></td></tr>
               <tr><th scope="row">False positives on the hardened twin</th><td><b>0</b></td></tr>
               <tr><th scope="row">Precision</th><td><b data-count="100" data-suffix="%">100%</b></td></tr>
               <tr><th scope="row">True findings confirmed by live replay</th><td><b data-count="100" data-suffix="%">100%</b></td></tr>
@@ -411,9 +449,10 @@ fixed: 3   new: 0   still open: 4</code></pre>
       </div>
     </div>
   </footer>
-  <script src="/static/site.js?v=2.5.1"></script>
-  <script src="/static/motion.js?v=2.5.1"></script>
-  <script src="/static/live.js?v=2.5.1"></script>
-  <script src="/static/landing-live.js?v=2.5.1"></script>
+  <script src="/static/site.js?v=2.6.0"></script>
+  <script src="/static/motion.js?v=2.6.0"></script>
+  <script src="/static/alive.js?v=2.6.0"></script>
+  <script src="/static/live.js?v=2.6.0"></script>
+  <script src="/static/landing-live.js?v=2.6.0"></script>
 </body>
 </html>

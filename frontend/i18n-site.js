@@ -9,6 +9,8 @@
     "PENTRIX AI — Web vulnerability scanning with proof": "PENTRIX AI — فحص ثغرات الويب بالدليل",
     "PENTRIX AI scans web apps you are authorized to test and replays every finding against the live target, so you get confirmed issues, evidence and fixes in Arabic and English.":
       "يفحص PENTRIX AI تطبيقات الويب المصرّح لك باختبارها ويعيد تجربة كل ثغرة على الهدف الحي، فتحصل على ثغرات مؤكَّدة وأدلة وحلول بالعربية والإنجليزية.",
+    "Detects. Proves. Explains. Fixes.": "يكتشف. يثبت. يشرح. يصلّح.",
+    "Illustration of a scan in the terminal. The findings and evidence shown come from the benchmark lab.": "توضيح لفحص في نافذة الأوامر. الثغرات والأدلة المعروضة مأخوذة من مختبر القياس.",
     "Skip to content": "انتقل إلى المحتوى",
     /* nav */
     "How it verifies": "كيف يتحقق", "The AI": "الذكاء الاصطناعي", "Scan modes": "أوضاع الفحص",
