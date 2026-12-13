@@ -17,6 +17,11 @@ from . import service, store, workspace
 router = APIRouter(prefix="/api/copilot", tags=["copilot"])
 
 
+def _ip(request: Request) -> str:
+    """Client IP as resolved by uvicorn (--proxy-headers, trusted proxy 127.0.0.1 only); never parsed from raw headers here."""
+    return (request.client.host if request.client else "") or ""
+
+
 def _ws(request: Request) -> workspace.Workspace:
     ws = workspace.resolve(request)
     if not ws:
@@ -109,11 +114,13 @@ def _sse(ev: Dict[str, Any]) -> str:
 @router.post("/chat")
 async def chat(body: ChatBody, request: Request):
     ws = _ws(request)
+    ip = _ip(request)
+    store.maybe_purge()
     req = service.TurnRequest(**body.model_dump())
 
     async def gen():
         try:
-            async for ev in service.run_turn(ws, req):
+            async for ev in service.run_turn(ws, req, ip=ip):
                 if await request.is_disconnected():
                     break
                 yield _sse(ev)
@@ -165,7 +172,7 @@ async def admin_get(request: Request):
     if not owner_auth.is_owner(request):
         raise HTTPException(403, "Owner only")
     info = llm.llm_info()
-    return {"settings": store.get_settings(), "provider": {"configured": info.get("configured"),
+    return {"settings": store.get_settings(), "usage": store.usage_summary(), "provider": {"configured": info.get("configured"),
             "base_host": info.get("base_host"), "default_model": info.get("model")}}
 
 

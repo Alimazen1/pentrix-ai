@@ -145,13 +145,22 @@
     }
     return out + esc(code.slice(last)).replace(KW, '<span class="tk-k">$1</span>');
   }
+  const LINK_HOSTS = ["owasp.org", "cwe.mitre.org", "nvd.nist.gov", "cve.org", "first.org", "developer.mozilla.org",
+    "portswigger.net", "rfc-editor.org", "w3.org", "nist.gov", "cisa.gov", "attack.mitre.org", "capec.mitre.org", "github.com", "pentrix.dev"];
   function inline(s, sources) {
     // s is already HTML-escaped
     s = s.replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`);
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
     s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
-    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, txt, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${txt}</a>`);
+    // Links: https only, to well-known security references, with a character set that cannot carry markup.
+    // Everything else (model text or scanned content such as a finding title) stays plain text.
+    s = s.replace(/\[([^\]]+)\]\((https:\/\/[A-Za-z0-9._~:\/?#@!$&=+%;-]+)\)/g, (whole, txt, url) => {
+      let host = "";
+      try { host = new URL(url.replace(/&amp;/g, "&")).hostname.toLowerCase(); } catch (e) { return whole; }
+      if (!LINK_HOSTS.some((h) => host === h || host.endsWith("." + h))) return whole;
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer nofollow">' + txt + "</a>";
+    });
     s = s.replace(/\[((?:S|F)\d+)\]/g, (whole, ref) => {
       const src = (sources || []).find((x) => x.ref === ref);
       if (!src) return whole;

@@ -85,6 +85,16 @@ def _lang(req: TurnRequest) -> str:
     return "ar" if guard.is_arabic(req.message) else "en"
 
 
+def _limit_note(why: str, lang: str) -> str:
+    if lang == "ar":
+        return {"daily_cap": "> بلغ الحد اليومي لإجابات الذكاء الاصطناعي. هذا ملخّص محلي بدلاً منه.\n\n",
+                "ip_daily_cap": "> بلغتَ الحد اليومي لإجابات الذكاء الاصطناعي من هذا الجهاز. هذا ملخّص محلي بدلاً منه.\n\n"}.get(
+            why, "> الذكاء الاصطناعي مشغول الآن. هذا ملخّص محلي بدلاً منه.\n\n")
+    return {"daily_cap": "> The daily limit for AI answers has been reached. Showing the local report summary instead.\n\n",
+            "ip_daily_cap": "> You reached today's limit for AI answers from this device. Showing the local report summary instead.\n\n"}.get(
+        why, "> The AI is busy right now. Showing the local report summary instead.\n\n")
+
+
 def _cited(text: str, sources: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     refs = set(re.findall(r"\[(S\d+|F\d+)\]", text or ""))
     return [s for s in sources if s["ref"] in refs]
@@ -115,12 +125,15 @@ def _messages(req: TurnRequest, ctx: ctxmod.Context, history: List[Dict[str, Any
     return msgs
 
 
-async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, Any]]:
+async def run_turn(ws: Workspace, req: TurnRequest, ip: str = "") -> AsyncIterator[Dict[str, Any]]:
     settings = store.get_settings()
     if not settings.get("enabled"):
         yield {"type": "error", "message": "Copilot is turned off on this instance."}; return
     if req.page not in PAGES:
         req.page = "overview"
+    wait = store.rate_check(ws.key, ip)       # before anything is stored or deleted
+    if wait:
+        yield {"type": "error", "message": f"Too many questions. Try again in {wait} seconds."}; return
     # conversation (owned by this workspace only)
     conv = None
     if req.conversation_id:
@@ -137,9 +150,6 @@ async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, A
     err = guard.validate(req.message)
     if err:
         yield {"type": "error", "message": err}; return
-    wait = store.rate_check(ws.key)
-    if wait:
-        yield {"type": "error", "message": f"Too many questions. Try again in {wait} seconds."}; return
 
     lang = _lang(req)
     history = store.get_messages(ws.key, conv["id"]) if conv else []
@@ -164,9 +174,22 @@ async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, A
     ctx = await asyncio.to_thread(ctxmod.build, ws, scan_id=req.scan_id, finding_id=req.finding_id, want_compare=want_compare)
 
     ai_ready = llm.llm_configured()
+    note = ""
+    slot = False
+    if ai_ready:
+        why = store.ai_budget_take(ip, ws.is_owner)
+        if why:
+            ai_ready = False
+            note = _limit_note(why, lang)
+        elif store.ai_slot_acquire():
+            slot = True
+        else:
+            store.ai_budget_refund(ip)
+            ai_ready = False
+            note = _limit_note("busy", lang)
     mode = "ai" if ai_ready else "local"
     if not ai_ready:
-        text = local.answer(ctx, req.message, lang)
+        text = note + local.answer(ctx, req.message, lang)
         yield {"type": "meta", "conversation_id": conv_id, "mode": "local", "sources": ctx.sources}
         for chunk in re.findall(r"[^\n]*\n?", text):     # line by line so the UI renders progressively
             if chunk:
@@ -177,15 +200,15 @@ async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, A
         yield {"type": "done", "message_id": mid, "mode": "local", "status": "complete", "sources": cited, "usage": {}}
         return
 
-    msgs = _messages(req, ctx, history, lang)
-    model = (settings.get("model") or None)
-    yield {"type": "meta", "conversation_id": conv_id, "mode": mode, "sources": ctx.sources,
-           "model": model or llm.llm_info().get("model")}
     parts: List[str] = []
     status = "complete"
     usage: Dict[str, Any] = {}
     used_model = ""
+    model = (settings.get("model") or None)
     try:
+        msgs = _messages(req, ctx, history, lang)
+        yield {"type": "meta", "conversation_id": conv_id, "mode": mode, "sources": ctx.sources,
+               "model": model or llm.llm_info().get("model")}
         async for ev in llm.chat_stream(msgs, purpose="copilot", model=model, max_tokens=settings["max_tokens"], temperature=0.2):
             if ev.kind == "delta":
                 parts.append(ev.text)
@@ -196,6 +219,7 @@ async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, A
                 used_model = ev.model or used_model
             elif ev.kind == "error":
                 if not parts:
+                    store.ai_budget_refund(ip)      # nothing was produced, so nothing was spent
                     # graceful fallback: label clearly and answer from local templates
                     note = (f"> الذكاء الاصطناعي غير متاح الآن ({ev.reason}). هذا ملخّص محلي بدلاً منه.\n\n" if lang == "ar"
                             else f"> AI is unavailable right now ({ev.reason}). Showing the local report summary instead.\n\n")
@@ -215,6 +239,8 @@ async def run_turn(ws: Workspace, req: TurnRequest) -> AsyncIterator[Dict[str, A
         status = "stopped"
         raise
     finally:
+        if slot:
+            store.ai_slot_release()
         text = "".join(parts).strip()
         if persist and conv_id and text:
             store.add_message(conv_id, "assistant", text, mode=mode, model=used_model, sources=_cited(text, ctx.sources),

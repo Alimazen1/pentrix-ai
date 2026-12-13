@@ -69,6 +69,10 @@ off, nothing is written.
 | `PENTRIX_COPILOT_MAX_TOKENS` | `1100` | Max answer tokens (200–4000) |
 | `PENTRIX_COPILOT_RETENTION_DAYS` | `30` | Delete conversations idle longer than this; `0` keeps them |
 | `PENTRIX_COPILOT_RATE` / `PENTRIX_COPILOT_RATE_WINDOW` | `20` / `300` | Questions per workspace per window (seconds) |
+| `PENTRIX_COPILOT_IP_RATE` | 30 | Questions per client IP per window (stops new workspaces from dodging the per-workspace limit) |
+| `PENTRIX_COPILOT_DAILY_CAP` | 300 | AI answers per UTC day for the whole instance. Persisted in `copilot_settings`, so a restart does not reset it. Over the cap Copilot answers from the local report summary and says so. The owner is never blocked. |
+| `PENTRIX_COPILOT_IP_DAILY_CAP` | 40 | AI answers per UTC day per client IP (same fallback) |
+| `PENTRIX_COPILOT_MAX_CONCURRENT` | 4 | Simultaneous AI streams; extra questions use the local summary |
 | `PENTRIX_COPILOT_SECRET` | generated | Cookie signing key (≥32 chars). If unset, a random key is created once in `data/copilot.secret` (mode 600). |
 
 ## User settings (Settings → PENTRIX Copilot)
@@ -101,7 +105,7 @@ HTTP error never leaks the key).
 * PENTRIX has no user accounts, so a "workspace" is a browser (or the owner). Anyone who obtains a browser's
   client id from its local storage *and* can make requests from a browser holding its cookie has the same access
   as that browser; this is the same trust model as the rest of the console.
-* Rate limiting is in memory per process (PENTRIX runs one worker). It resets on restart.
+* The short rate-limit windows (per workspace and per IP) and the per-IP daily count are in memory per process (PENTRIX runs one worker) and reset on restart; the global daily AI cap is persisted.
 * The local mode understands a fixed set of questions; free-form questions get a list of what it can answer.
 * Business impact in AI answers is general guidance: PENTRIX does not know how important each asset is to the
   business unless the user says so in the conversation.
@@ -113,3 +117,14 @@ Nothing extra to install: no new Python or JavaScript dependencies. Deploy the b
 service, and the tables are created on start. To enable AI mode set a provider key in the service environment
 (see `.env.example`). To turn Copilot off entirely set `PENTRIX_COPILOT_ENABLED=0` or untick it in Settings as the
 owner.
+
+
+## Cost and abuse protection (v2.7.0)
+
+* Every AI answer reserves one unit of the daily budget before the provider is called; if the provider fails before
+  producing any text the unit is returned. Caps: global per day, per IP per day, concurrent streams, and a per-workspace
+  and per-IP short window. At a cap Copilot never errors: it answers from the local report summary and labels it.
+* Input is limited to 2,000 characters, history sent to the model to about 6,000 characters, report context to
+  about 22,000 characters and the answer to max_tokens (200-4000, default 1100).
+* The owner can read today's usage in GET /api/copilot/admin (field usage).
+* Links in answers are rendered only for https URLs on well-known security reference hosts; everything else is plain text.
