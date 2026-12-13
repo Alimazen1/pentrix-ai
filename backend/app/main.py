@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="PENTRIX AI",
     description="AI-powered web vulnerability detection. For authorized security testing only.",
-    version="2.7.0",
+    version="2.7.1",
     lifespan=lifespan,
 )
 
