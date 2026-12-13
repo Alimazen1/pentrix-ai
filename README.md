@@ -17,6 +17,13 @@ AI-powered web vulnerability detection for **authorized** security assessments.
 - Bilingual (English / Arabic) web console and PDF reports
 - Ownership verification, kill switch, safe command checker, HTTP API and a CLI client
 
+## PENTRIX Copilot
+
+A read-only security analyst in the console (floating button, or `Ctrl/⌘ + I`). It summarizes reports, explains
+findings, prioritizes fixes and compares scans using only the caller's own scans, cites every finding it mentions,
+and refuses offensive requests. With an AI key it streams model answers; without one it gives clearly labelled
+local report summaries. See [docs/COPILOT.md](docs/COPILOT.md).
+
 ## Accuracy benchmark
 
 The repository includes a seeded lab with an answer key ([benchmark/](benchmark/README.md)): a shop with 16 planted

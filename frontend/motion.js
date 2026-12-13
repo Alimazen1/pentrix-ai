@@ -24,7 +24,7 @@
   if (!reduce) {
     const groups = [
       ".sec-head", ".flow", ".track", ".labels .label-row", ".ai-row", ".funnel", ".mode-pick", ".table-scroll", ".footnote",
-      ".bench-card", ".ticks li", ".paper", ".code", ".rules > div", ".faq details", ".closing-row", ".live-board", ".live-actions", ".term",
+      ".bench-card", ".ticks li", ".paper", ".code", ".rules > div", ".faq details", ".closing-row", ".live-board", ".live-actions", ".term", ".cpl-feats li", ".cpl-chat",
     ];
     const els = [];
     groups.forEach((sel) => {

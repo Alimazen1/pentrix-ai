@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <script>window.__cpOpen = /[?&]copilot=1/.test(location.hash + location.search);</script>
   <script>
     /* Presenter mode early flag (avoids a layout flash): ?present=1 on, ?present=0 off, else the saved UI preference */
     (function(){try{var q=new URLSearchParams(location.search).get("present"),on=q==="1"||q==="true"?true:(q==="0"||q==="false"?false:localStorage.getItem("pentrix_present")==="1");
       if(q!==null){localStorage.setItem("pentrix_present",on?"1":"0");}
       if(on)document.documentElement.classList.add("presenting");}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=2.6.2" />
-  <script src="/static/i18n-dyn.js?v=2.6.2"></script>
-  <script src="/static/i18n-site.js?v=2.6.2"></script>
-  <script src="/static/i18n.js?v=2.6.2"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=2.7.0" />
+  <script src="/static/i18n-dyn.js?v=2.7.0"></script>
+  <script src="/static/i18n-site.js?v=2.7.0"></script>
+  <script src="/static/i18n.js?v=2.7.0"></script>
 </head>
 <body class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Sidebar">
@@ -70,7 +71,7 @@
             <p class="muted mc-sub">Mission control: the live state of your audits.</p>
             <p class="mc-proof"><span aria-hidden="true">🛡</span><span>Proof, not just alerts: findings carry their recorded evidence, and the ones marked Proof were reproduced live.</span></p>
           </div>
-          <a class="btn btn-primary btn-sm" href="#/scan">New Scan</a>
+          <div class="row-actions"><button class="btn btn-ghost btn-sm ask-copilot" type="button" data-ask="summary">Ask Copilot</button><a class="btn btn-primary btn-sm" href="#/scan">New Scan</a></div>
         </div>
         <div class="mc-tiles" id="mcTiles">
           <div class="mc-tile"><span class="mc-label">Active scans</span><b class="mc-num" id="mcActive">0</b><span class="mc-hint" id="mcActiveHint">0 queued</span></div>
@@ -105,6 +106,7 @@
 
       <!-- DASHBOARD (Analytics) -->
       <section class="view" data-view="dashboard" hidden>
+        <div class="view-actions"><button class="btn btn-ghost btn-sm ask-copilot" type="button" data-ask="posture">Ask Copilot about these trends</button></div>
         <div class="kpi-row">
           <div class="kpi"><b id="kpiFindings" data-count="0">0</b><span>Findings</span></div>
           <div class="kpi"><b id="kpiConfirmed" data-count="0">0</b><span>Confirmed</span></div>
@@ -299,6 +301,7 @@
           <div class="panel">
             <div class="panel-head"><h3>Summary</h3>
               <div>
+                <button class="btn btn-ghost btn-sm ask-copilot" type="button" data-ask="summary">Ask Copilot</button>
                 <a class="btn btn-ghost btn-sm" id="openHtmlReport" href="#" target="_blank" hidden>HTML</a>
                 <a class="btn btn-ghost btn-sm" id="openMdReport" href="#" target="_blank" hidden>Markdown</a>
                 <a class="btn btn-ghost btn-sm" id="openJsonReport" href="#" target="_blank" rel="noopener" hidden>JSON</a>
@@ -320,6 +323,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2>Findings</h2>
+            <button class="btn btn-ghost btn-sm ask-copilot" type="button" data-ask="fix_first">Ask Copilot</button>
             <div class="filters">
               <select id="sevFilter"><option value="">All severities</option>
                 <option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option>
@@ -439,6 +443,31 @@
             <div class="row-actions"><button class="btn btn-ghost btn-sm" type="button" data-lang-toggle>العربية</button><button class="btn btn-ghost btn-sm" type="button" id="presenterSetBtn">Presenter mode</button></div>
             <p class="muted small">Keyboard: <kbd>N</kbd> new scan · <kbd>/</kbd> search · <kbd>Esc</kbd> close</p>
           </div>
+          <div class="panel copilot-settings" id="copilotSettings">
+            <div class="panel-head"><h2>PENTRIX Copilot</h2><span class="pill" id="cpStatusPill">Checking…</span></div>
+            <p class="muted" id="cpStatusText">Copilot answers questions about your own scan results.</p>
+            <div class="cp-set-grid">
+              <label class="cp-switch"><input type="checkbox" id="cpSetEnabled" checked /><span>Show Copilot in this browser</span></label>
+              <label>Language<select id="cpSetLang"><option value="auto">Same as my question</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+              <label>Response detail<select id="cpSetDetail"><option value="concise">Concise</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></label>
+              <label>Expertise<select id="cpSetExpertise"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></label>
+              <label class="cp-switch"><input type="checkbox" id="cpSetHistory" checked /><span>Save conversation history</span></label>
+              <label class="cp-switch"><input type="checkbox" id="cpSetEvidence" checked /><span>Include redacted evidence excerpts when asking the AI</span></label>
+            </div>
+            <p class="muted small" id="cpRetention"></p>
+            <div class="row-actions"><button class="btn btn-ghost btn-sm btn-danger-ghost" type="button" id="cpClearAll">Clear conversation history</button></div>
+            <div class="cp-admin" id="cpAdmin" hidden>
+              <h3>Administrator</h3>
+              <p class="muted small">Only the instance owner sees this. The provider key itself is set on the server (environment variable) and is never shown here.</p>
+              <div class="cp-set-grid">
+                <label class="cp-switch"><input type="checkbox" id="cpAdmEnabled" /><span>Copilot enabled for everyone</span></label>
+                <label>Model<input type="text" id="cpAdmModel" placeholder="default model" dir="ltr" /></label>
+                <label>Max answer tokens<input type="number" id="cpAdmTokens" min="200" max="4000" step="50" /></label>
+                <label>Keep conversations (days, 0 = forever)<input type="number" id="cpAdmRetention" min="0" max="365" /></label>
+              </div>
+              <div class="row-actions"><button class="btn btn-primary btn-sm" type="button" id="cpAdmSave">Save administrator settings</button><span class="muted small" id="cpAdmProvider"></span></div>
+            </div>
+          </div>
           <div class="panel">
             <div class="panel-head"><h2>Your data</h2></div>
             <p class="muted">Scans are stored on this instance. Open any scan and use <b>Delete scan</b> to remove it with its findings and evidence.</p>
@@ -454,6 +483,7 @@
   <aside class="drawer" id="drawer" hidden>
     <div class="drawer-head">
       <h3 id="drawerTitle">Finding</h3>
+      <button class="btn btn-ghost btn-sm ask-copilot" type="button" data-ask="explain_finding">Ask Copilot</button>
       <button class="btn btn-ghost btn-sm" id="drawerClose" type="button">Close</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
@@ -474,6 +504,8 @@
   <div class="toast" id="toast"></div>
   <div class="skel" id="skel" hidden></div>
   <button class="btn btn-primary btn-sm present-exit" id="presentExit" type="button">Exit presenter mode</button>
-  <script src="/static/app.js?v=2.6.2"></script>
+  <link rel="stylesheet" href="/static/copilot.css?v=2.7.0" />
+  <script src="/static/copilot.js?v=2.7.0" defer></script>
+  <script src="/static/app.js?v=2.7.0"></script>
 </body>
 </html>

@@ -74,6 +74,23 @@
   }
   window.addEventListener("hashchange", parseHash);
 
+  /* ------------------------------- bridge for PENTRIX Copilot (read-only view of what the user is looking at) */
+  window.PX_APP = {
+    clientId: () => CLIENT_ID,
+    context: () => ({
+      page: state.route,
+      scanId: (state.scan && state.scan.id) || state.viewScanId || state.scanId || null,
+      findingId: (!$("drawer").hidden && state.currentFinding) ? state.currentFinding.id : null,
+      findingTitle: (!$("drawer").hidden && state.currentFinding) ? state.currentFinding.title : null,
+    }),
+    openFinding: (id) => {
+      const f = (state.findings || []).find((x) => String(x.id) === String(id));
+      if (f) { openDrawer(f); return true; }
+      return false;
+    },
+    openScan: (id) => { try { openPastScan(id); } catch (e) {} },
+  };
+
   /* ------------------------------- helpers */
   async function api(path, opts) {
     opts = Object.assign({}, opts || {});
@@ -844,6 +861,7 @@
     clearInterval(state.playerTimer); state.playerTimer=null;
     $("drawer").hidden=false; $("backdrop").hidden=false;
     $("drawerTitle").textContent = f.title || "Finding";
+    window.dispatchEvent(new CustomEvent("pentrix:finding", { detail: { id: f.id, title: f.title } }));
     const ar = I18N.lang === "ar";
     const cf=f.case_file||{}, std=f.standards||{}, rf=f.ready_fix||{}, path=Array.isArray(f.exploit_path)?f.exploit_path:[];
     const pr = proofOf(f), probe = cf.probe || {}, gate = cf.gate || {};

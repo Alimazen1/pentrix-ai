@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/static/site.css?v=2.6.2" />
-  <script src="/static/i18n-dyn.js?v=2.6.2"></script>
-  <script src="/static/i18n-site.js?v=2.6.2"></script>
-  <script src="/static/i18n.js?v=2.6.2"></script>
+  <link rel="stylesheet" href="/static/site.css?v=2.7.0" />
+  <script src="/static/i18n-dyn.js?v=2.7.0"></script>
+  <script src="/static/i18n-site.js?v=2.7.0"></script>
+  <script src="/static/i18n.js?v=2.7.0"></script>
 </head>
 <body class="site">
   <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +29,7 @@
       <nav class="nav-links" id="navLinks" aria-label="Main">
         <a href="#proof">How it verifies</a>
         <a href="#ai">The AI</a>
+        <a href="#copilot">Copilot</a>
         <a href="#modes">Scan modes</a>
         <a href="#benchmark">Benchmark</a>
         <a href="#ci">CI/CD</a>
@@ -254,6 +255,42 @@
       </div>
     </section>
 
+    <!-- COPILOT -->
+    <section class="band band-ink copilot-band" id="copilot">
+      <div class="wrap cpl-grid">
+        <div class="cpl-copy">
+          <span class="cpl-kicker"><img src="/static/pentrix-logo.png" alt="" width="22" height="22" />PENTRIX Copilot</span>
+          <h2 class="cpl-h">Your AI Security Analyst.<br />Always in Context.</h2>
+          <p class="cpl-lede">Understand your security findings, prioritize remediation, and turn complex reports into clear, actionable decisions.</p>
+          <ul class="cpl-feats">
+            <li><b>Knows what you are looking at</b><span>Open a finding, a report or your analytics and ask. Copilot reads that page’s data, and only your own.</span></li>
+            <li><b>Every fact has a source</b><span>Answers cite the stored finding or scan they came from, and keep confirmed, unverified and likely false positives apart.</span></li>
+            <li><b>Read-only and private by design</b><span>It never runs scans or writes exploits. Secrets are redacted before anything reaches an AI provider.</span></li>
+            <li><b>Arabic and English, with or without AI</b><span>Without an AI key it gives clearly labelled report summaries built from your data, never pretend AI.</span></li>
+          </ul>
+          <div class="cpl-cta">
+            <a class="btn btn-teal btn-lg" href="/app#/overview?copilot=1">Try Copilot</a>
+            <span class="cpl-note">Opens the console with Copilot ready.</span>
+          </div>
+        </div>
+
+        <figure class="cpl-chat" id="cplChat" aria-label="Copilot demonstration">
+          <div class="cpl-bar">
+            <span class="cpl-id"><img src="/static/pentrix-logo.png" alt="" width="24" height="24" /><b>PENTRIX Copilot</b></span>
+            <span class="cpl-demo">Demonstration</span>
+          </div>
+          <div class="cpl-ctx">Looking at <b>northwind demo shop · Light scan</b></div>
+          <div class="cpl-msgs" id="cplMsgs" aria-live="polite" data-no-i18n></div>
+          <div class="cpl-prompts" role="group" aria-label="Example questions">
+            <button type="button" data-demo="0" aria-pressed="true">What should I fix first?</button>
+            <button type="button" data-demo="1" aria-pressed="false">Explain this vulnerability</button>
+            <button type="button" data-demo="2" aria-pressed="false">Compare my last two reports</button>
+          </div>
+          <figcaption>Example conversation about the public demo lab, shown to illustrate the interface. In the console, Copilot answers from your own scans.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- MODES -->
     <section class="band band-soft" id="modes">
       <div class="wrap">
@@ -449,10 +486,11 @@ fixed: 3   new: 0   still open: 4</code></pre>
       </div>
     </div>
   </footer>
-  <script src="/static/site.js?v=2.6.2"></script>
-  <script src="/static/motion.js?v=2.6.2"></script>
-  <script src="/static/alive.js?v=2.6.2"></script>
-  <script src="/static/live.js?v=2.6.2"></script>
-  <script src="/static/landing-live.js?v=2.6.2"></script>
+  <script src="/static/site.js?v=2.7.0"></script>
+  <script src="/static/motion.js?v=2.7.0"></script>
+  <script src="/static/alive.js?v=2.7.0"></script>
+  <script src="/static/live.js?v=2.7.0"></script>
+  <script src="/static/landing-live.js?v=2.7.0"></script>
+  <script src="/static/copilot-demo.js?v=2.7.0"></script>
 </body>
 </html>
