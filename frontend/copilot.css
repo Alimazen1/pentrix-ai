@@ -184,3 +184,4 @@ html[dir=rtl] .cp-send svg{transform:scaleX(-1)}
 @media print{.cp-fab,.cp-panel{display:none!important}}
 .cp-set-grid input[type=text],.cp-set-grid input[type=number],.cp-set-grid select{background:#0A1729;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font:inherit;font-size:.9rem;width:100%}
 .cp-set-grid input:focus-visible,.cp-set-grid select:focus-visible{outline:2px solid #5BC8F5;outline-offset:1px}
+@media (max-width:720px){.cp-panel,.cp-panel.full{background:#0B1627;-webkit-backdrop-filter:none;backdrop-filter:none}}
