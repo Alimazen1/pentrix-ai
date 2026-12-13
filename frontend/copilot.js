@@ -601,7 +601,7 @@
     }
   }, true);
   // open from a link such as /app#/overview?copilot=1
-  if (/[?&]copilot=1/.test(location.hash + location.search)) setTimeout(() => open(), 400);
+  if (window.__cpOpen || /[?&]copilot=1/.test(location.hash + location.search)) setTimeout(() => open(), 400);
 
   /* ------------------------------------------------------------ settings section */
   const set = (id) => document.getElementById(id);
