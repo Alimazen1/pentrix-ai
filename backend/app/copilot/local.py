@@ -142,7 +142,9 @@ def answer(ctx: Context, question: str, lang: str) -> str:
                    ("How it is calculated: confirmed findings only, excluding those the AI second opinion judged likely false positives. "
                     f"The worst issue sets the base ({r.get('base_component', 0)}), and the other issues add up to 20 points ({r.get('volume_component', 0)}). "
                     "The grade is set by the worst confirmed issue and is never raised by volume."))
-        out.append(f"\n{'الثغرات المؤكَّدة حسب الخطورة' if ar else 'Confirmed issues by severity'}: {r.get('by_severity')}")
+        bs = r.get("by_severity") or {}
+        out.append(f"\n{'الثغرات المؤكَّدة حسب الخطورة' if ar else 'Confirmed issues by severity'}: "
+                   + " · ".join(f"{SEV_LABEL[k][lang]} {bs.get(k, 0)}" for k in ("critical", "high", "medium", "low") if k in SEV_LABEL))
         return "\n".join(out)
 
     if intent in ("fix_first", "roadmap", "critical", "unresolved"):
