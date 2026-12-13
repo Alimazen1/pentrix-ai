@@ -11,12 +11,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.staticfiles import StaticFiles
 
 from .api.routes import router
+from .copilot.routes import router as copilot_router
+from .copilot import store as copilot_store
 from .core.database import init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    copilot_store.init()
     yield
 
 
@@ -36,6 +39,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(copilot_router)
 
 
 @app.middleware("http")

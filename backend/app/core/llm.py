@@ -331,3 +331,95 @@ def ai_note(ai_status: Optional[str], ai_reason: Optional[str]) -> str:
     if ai_status == "unavailable" and (ai_reason or "") not in QUIET_REASONS | {""}:
         return f"AI unavailable ({ai_reason}), used offline fallback"
     return ""
+
+
+# ------------------------------------------------------------------ streaming (Copilot)
+@dataclass
+class StreamEvent:
+    kind: str                      # "delta" | "done" | "error"
+    text: str = ""
+    reason: str = ""               # for "error": same vocabulary as LLMResult.reason
+    detail: str = ""
+    model: str = ""
+    usage: Dict[str, Any] = field(default_factory=dict)
+
+
+async def chat_stream(
+    messages: List[Dict[str, str]], *, purpose: str = "copilot", model: Optional[str] = None,
+    temperature: float = 0.2, max_tokens: Optional[int] = None, timeout: Optional[float] = None,
+):
+    """Stream one chat completion as StreamEvent objects (OpenAI-compatible SSE).
+    Same guarantees as chat(): never raises (except CancelledError, so a client disconnect stops the
+    upstream request), never exposes the key, respects the circuit breaker. Ends with exactly one
+    "done" or "error" event. No retries once text has started flowing."""
+    t0 = time.monotonic()
+    mdl = _model(model)
+    try:
+        if not _enabled():
+            yield StreamEvent("error", reason="disabled", detail="AI disabled by config"); return
+        key = _key()
+        if not key:
+            yield StreamEvent("error", reason="no_key", detail="no API key configured"); return
+        with _breaker_lock:
+            until, why = _breaker.get(_fingerprint(), (0.0, ""))
+        if until > time.monotonic():
+            yield StreamEvent("error", reason=why or "circuit_open", detail="recent AI failure; cooling down"); return
+        tmo = _timeout(timeout)
+        body: Dict[str, Any] = {"model": mdl, "messages": messages, "temperature": temperature, "stream": True,
+                                "stream_options": {"include_usage": True}}
+        if max_tokens:
+            body["max_tokens"] = int(max_tokens)
+        if "deepseek" in (mdl or "").lower():
+            body["reasoning"] = {"enabled": False}
+        got_text = False
+        usage: Dict[str, Any] = {}
+        async with httpx.AsyncClient(timeout=httpx.Timeout(tmo, connect=min(10.0, tmo))) as client:
+            try:
+                async with client.stream("POST", f"{_base_url()}/chat/completions", json=body,
+                                         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                                  "Accept": "text/event-stream"}) as resp:
+                    if resp.status_code != 200:
+                        raw = (await resp.aread())[:600].decode("utf-8", "replace")
+                        reason = _classify_http(resp.status_code)
+                        low = raw.lower()
+                        if resp.status_code in (400, 403) and ("api key" in low or "api_key_invalid" in low or "permission_denied" in low):
+                            reason = "auth_401"
+                        elif "insufficient_quota" in low or "billing" in low or "credit" in low:
+                            reason = "payment_402"
+                        r = _fail(reason, purpose, f"HTTP {resp.status_code}", mdl, t0)
+                        yield StreamEvent("error", reason=r.reason, detail=r.detail, model=mdl); return
+                    async for line in resp.aiter_lines():
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data = line[5:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                        except ValueError:
+                            continue
+                        if isinstance(obj.get("usage"), dict):
+                            usage = obj["usage"]
+                        for ch in obj.get("choices") or []:
+                            piece = ((ch.get("delta") or {}).get("content")) or ""
+                            if piece:
+                                got_text = True
+                                yield StreamEvent("delta", text=piece, model=mdl)
+            except (asyncio.TimeoutError, httpx.TimeoutException):
+                r = _fail("timeout", purpose, f"no reply within {tmo:.0f}s", mdl, t0)
+                yield StreamEvent("error", reason=r.reason, detail=r.detail, model=mdl); return
+            except httpx.HTTPError as e:
+                r = _fail("network", purpose, type(e).__name__, mdl, t0)
+                yield StreamEvent("error", reason=r.reason, detail=r.detail, model=mdl); return
+        if not got_text:
+            r = _fail("bad_response", purpose, "empty completion", mdl, t0)
+            yield StreamEvent("error", reason=r.reason, detail=r.detail, model=mdl); return
+        yield StreamEvent("done", model=mdl, usage=usage)
+    except asyncio.CancelledError:
+        raise
+    except GeneratorExit:
+        raise
+    except BaseException as e:  # noqa: BLE001
+        if isinstance(e, (KeyboardInterrupt, SystemExit)):
+            raise
+        yield StreamEvent("error", reason="error", detail=_scrub(type(e).__name__), model=mdl)
